@@ -9,7 +9,6 @@ import { useEffect } from "react";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
@@ -40,8 +39,8 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <Card>
           <CardHeader>
-            <CardTitle>Đăng nhập</CardTitle>
-            <CardDescription>Nhập thông tin tài khoản của bạn</CardDescription>
+            <CardTitle className="text-center text-2xl">Đăng nhập</CardTitle>
+            <CardDescription className="text-center">Nhập thông tin tài khoản của bạn</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>

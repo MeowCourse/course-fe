@@ -14,3 +14,9 @@ axiosInstance.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// Automatically extract data from response
+axiosInstance.interceptors.response.use(
+  (response) => response.data,
+  (error) => Promise.reject(error)
+);
