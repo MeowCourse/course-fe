@@ -1,0 +1,27 @@
+import { axiosInstance } from '@/lib/axios';
+
+export interface SignInDto {
+  email: string;
+  password: string;
+}
+
+export interface UserDto {
+  id: string;
+  email: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface SignInResponse {
+  message: string;
+  data: {
+    accessToken: string;
+    user: UserDto;
+  };
+}
+
+export const signIn = async (payload: SignInDto) => {
+  const res = await axiosInstance.post<SignInResponse>('/auth/sign-in', payload);
+  return res.data;
+};
