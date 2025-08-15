@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ReduxProvider } from "@/components/providers/redux-provider";
 import { AuthGuard } from "@/components/providers/auth-guard";
+import { AdminGuard } from "@/components/providers/admin-guard";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,7 +30,9 @@ export default function RootLayout({
       <body className="antialiased">
         <ReduxProvider>
           <AuthGuard>
-            {children}
+            <AdminGuard>
+              {children}
+            </AdminGuard>
           </AuthGuard>
         </ReduxProvider>
       </body>

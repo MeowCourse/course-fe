@@ -10,13 +10,16 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Chỉ kiểm tra trên client
-    const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+    if (typeof window === "undefined") return;
+
+    const token = localStorage.getItem("accessToken");
 
     const publicPaths = ["/login"]; // Các route không cần đăng nhập
-    const isPublic = publicPaths.includes(pathname);
+    const isPublic = publicPaths.includes(pathname || "");
 
     if (!token && !isPublic) {
-      router.replace("/login");
+      const search = new URLSearchParams({ returnTo: pathname || "/" }).toString();
+      router.replace(`/login?${search}`);
       return;
     }
 
@@ -26,7 +29,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     }
 
     setReady(true);
-  }, [pathname, router]);
+  }, [pathname]);
 
   if (!ready) return null;
 

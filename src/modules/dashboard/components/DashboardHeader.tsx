@@ -44,7 +44,10 @@ export function DashboardHeader() {
                 <span>Settings</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                localStorage.removeItem('accessToken');
+                window.location.href = '/auth/login';
+              }}>
                 <LogOut className="mr-2 size-4" />
                 <span>Log out</span>
               </DropdownMenuItem>
