@@ -6,8 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useAppDispatch } from "@/store/hooks";
+import { openSettings } from "@/modules/dashboard/dashboard.slice";
+import dynamic from "next/dynamic";
+
+const SettingsDialog = dynamic(() => import("@/modules/dashboard/components/SettingsDialog"), { ssr: false });
 
 export function DashboardHeader() {
+  const dispatch = useAppDispatch();
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
@@ -39,7 +45,7 @@ export function DashboardHeader() {
               </Avatar>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => dispatch(openSettings())}>
                 <Settings className="mr-2 size-4" />
                 <span>Settings</span>
               </DropdownMenuItem>
@@ -55,6 +61,7 @@ export function DashboardHeader() {
           </DropdownMenu>
         </div>
       </div>
+      <SettingsDialog />
     </header>
   );
 }
