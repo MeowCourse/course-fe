@@ -34,6 +34,12 @@ export function DashboardHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/admin">
+              <Settings className="size-4 mr-2" />
+              Admin
+            </Link>
+          </Button>
           <Button variant="ghost" size="icon" aria-label="Notifications">
             <Bell className="size-4" />
           </Button>
