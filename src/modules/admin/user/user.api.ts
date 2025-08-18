@@ -6,8 +6,8 @@ export type AdminUser = {
   username: string;
   role: string;
   firstName?: string;
-  lastName?: string;
-  createdAt?: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type GetUsersQuery = {
@@ -24,7 +24,7 @@ export type PaginatedResponse<T> = {
 };
 
 export async function getUsers(params: GetUsersQuery = {}) {
-  const res = await axiosInstance.get<PaginatedResponse<AdminUser>>("/admin/users", { params });
+  const res = await axiosInstance.get<AdminUser[]>("/admin/get-users-paginator", { params });
   return res;
 }
 
