@@ -23,8 +23,21 @@ export type PaginatedResponse<T> = {
   limit: number;
 };
 
+export type CreateUserPayload = {
+  email: string;
+  username: string;
+  password: string;
+  firstName?: string;
+  role?: string;
+};
+
 export async function getUsers(params: GetUsersQuery = {}) {
   const res = await axiosInstance.get<AdminUser[]>("/admin/get-users-paginator", { params });
+  return res;
+}
+
+export async function createUser(payload: CreateUserPayload) {
+  const res = await axiosInstance.post<AdminUser>("/admin/users", payload);
   return res;
 }
 

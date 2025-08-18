@@ -1,17 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Plus, Search, Edit, Trash2, Eye, Filter } from "lucide-react";
-import { Course, CourseFormData } from "@/modules/admin/types/course";
+import { Plus } from "lucide-react";
+import { CourseTable, CourseFilters, CourseForm, type CourseFormData } from "@/modules/admin/course/components";
+import { Course } from "@/modules/admin/types/course";
 
 // Mock data
 const mockCourses: Course[] = [
@@ -89,71 +91,104 @@ const mockCourses: Course[] = [
   }
 ];
 
-const categories = ["Frontend", "Backend", "Programming", "UI/UX", "Mobile", "DevOps"];
-const levels = ["beginner", "intermediate", "advanced"];
-const statuses = ["draft", "published", "archived"];
+
 
 export default function CourseManagementPage() {
   const [courses, setCourses] = useState<Course[]>(mockCourses);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("all");
+  const [filterLevel, setFilterLevel] = useState<string>("all");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  const [formData, setFormData] = useState<CourseFormData>({
-    title: "",
-    description: "",
-    category: "",
-    level: "beginner",
-    price: 0,
-    originalPrice: 0,
-    thumbnail: "",
-    instructorId: "",
-    duration: 0,
-    lessonsCount: 0,
-    tags: [],
-    status: "draft"
+  const [loading, setLoading] = useState(false);
+
+  const form = useForm<CourseFormData>({
+    defaultValues: {
+      title: "",
+      description: "",
+      instructor: "",
+      duration: "",
+      level: "beginner",
+      price: 0,
+      category: "programming",
+      status: "draft"
+    }
   });
 
   const filteredCourses = courses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          course.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = filterCategory === "all" || course.category === filterCategory;
+    const matchesLevel = filterLevel === "all" || course.level === filterLevel;
     const matchesStatus = filterStatus === "all" || course.status === filterStatus;
-    return matchesSearch && matchesCategory && matchesStatus;
+    return matchesSearch && matchesCategory && matchesLevel && matchesStatus;
   });
 
-  const handleCreateCourse = () => {
-    const newCourse: Course = {
-      id: Date.now().toString(),
-      ...formData,
-      instructor: {
-        id: formData.instructorId,
-        name: "Instructor Name", // In real app, fetch from instructor ID
-      },
-      studentsCount: 0,
-      rating: 0,
-      reviewsCount: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      publishedAt: formData.status === "published" ? new Date().toISOString() : undefined
-    };
-    setCourses([...courses, newCourse]);
-    setIsCreateDialogOpen(false);
-    resetForm();
+  const handleCreateCourse = async (data: CourseFormData) => {
+    try {
+      setLoading(true);
+      const newCourse: Course = {
+        id: Date.now().toString(),
+        title: data.title,
+        description: data.description,
+        category: data.category,
+        level: data.level as 'beginner' | 'intermediate' | 'advanced',
+        price: data.price,
+        thumbnail: "/courses/default.jpg",
+        instructor: {
+          id: "inst1",
+          name: data.instructor,
+        },
+        duration: parseInt(data.duration) || 0,
+        lessonsCount: 0,
+        studentsCount: 0,
+        rating: 0,
+        reviewsCount: 0,
+        tags: [],
+        status: data.status as 'draft' | 'published' | 'archived',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        publishedAt: data.status === "published" ? new Date().toISOString() : undefined,
+      };
+      setCourses([...courses, newCourse]);
+      setIsCreateDialogOpen(false);
+      form.reset();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleEditCourse = () => {
+  const handleEditCourse = async (data: CourseFormData) => {
     if (!selectedCourse) return;
-    const updatedCourses = courses.map(course => 
-      course.id === selectedCourse.id 
-        ? { ...course, ...formData, updatedAt: new Date().toISOString() }
-        : course
-    );
-    setCourses(updatedCourses);
-    setIsEditDialogOpen(false);
-    resetForm();
+    try {
+      setLoading(true);
+      const updatedCourses = courses.map(course => 
+        course.id === selectedCourse.id 
+          ? { 
+              ...course, 
+              title: data.title,
+              description: data.description,
+              category: data.category,
+              level: data.level as 'beginner' | 'intermediate' | 'advanced',
+              price: data.price,
+              status: data.status as 'draft' | 'published' | 'archived',
+              updatedAt: new Date().toISOString() 
+            }
+          : course
+      );
+      setCourses(updatedCourses);
+      setIsEditDialogOpen(false);
+      form.reset();
+      setSelectedCourse(null);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDeleteCourse = (courseId: string) => {
@@ -162,58 +197,28 @@ export default function CourseManagementPage() {
 
   const openEditDialog = (course: Course) => {
     setSelectedCourse(course);
-    setFormData({
+    form.reset({
       title: course.title,
       description: course.description,
-      category: course.category,
+      instructor: course.instructor.name,
+      duration: course.duration.toString(),
       level: course.level,
       price: course.price,
-      originalPrice: course.originalPrice || 0,
-      thumbnail: course.thumbnail,
-      instructorId: course.instructor.id,
-      duration: course.duration,
-      lessonsCount: course.lessonsCount,
-      tags: course.tags,
+      category: course.category,
       status: course.status
     });
     setIsEditDialogOpen(true);
   };
 
-  const resetForm = () => {
-    setFormData({
-      title: "",
-      description: "",
-      category: "",
-      level: "beginner",
-      price: 0,
-      originalPrice: 0,
-      thumbnail: "",
-      instructorId: "",
-      duration: 0,
-      lessonsCount: 0,
-      tags: [],
-      status: "draft"
-    });
-    setSelectedCourse(null);
+  const handleRefresh = () => {
+    // In real app, refetch data from API
+    setSearchTerm("");
+    setFilterCategory("all");
+    setFilterLevel("all");
+    setFilterStatus("all");
   };
 
-  const getStatusBadge = (status: string) => {
-    const variants = {
-      draft: "secondary",
-      published: "default",
-      archived: "destructive"
-    } as const;
-    return <Badge variant={variants[status as keyof typeof variants]}>{status}</Badge>;
-  };
 
-  const getLevelBadge = (level: string) => {
-    const variants = {
-      beginner: "secondary",
-      intermediate: "default",
-      advanced: "destructive"
-    } as const;
-    return <Badge variant={variants[level as keyof typeof variants]}>{level}</Badge>;
-  };
 
   return (
     <div className="space-y-6">
@@ -222,306 +227,47 @@ export default function CourseManagementPage() {
           <h1 className="text-3xl font-bold tracking-tight">Quản lý khóa học</h1>
           <p className="text-muted-foreground">Tạo, chỉnh sửa và quản lý các khóa học</p>
         </div>
-        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Tạo khóa học mới
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Tạo khóa học mới</DialogTitle>
-              <DialogDescription>
-                Điền thông tin để tạo khóa học mới
-              </DialogDescription>
-            </DialogHeader>
-            <CourseForm 
-              formData={formData} 
-              setFormData={setFormData} 
-              onSubmit={handleCreateCourse}
-              onCancel={() => setIsCreateDialogOpen(false)}
-            />
-          </DialogContent>
-        </Dialog>
+
       </div>
 
-      {/* Filters */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Bộ lọc</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Tìm kiếm khóa học..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8"
-                />
-              </div>
-            </div>
-            <Select value={filterCategory} onValueChange={setFilterCategory}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Chọn danh mục" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả danh mục</SelectItem>
-                {categories.map(category => (
-                  <SelectItem key={category} value={category}>{category}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Chọn trạng thái" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả trạng thái</SelectItem>
-                {statuses.map(status => (
-                  <SelectItem key={status} value={status}>{status}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
+      <CourseFilters
+        search={searchTerm}
+        onSearchChange={setSearchTerm}
+        categoryFilter={filterCategory}
+        onCategoryFilterChange={setFilterCategory}
+        levelFilter={filterLevel}
+        onLevelFilterChange={setFilterLevel}
+        statusFilter={filterStatus}
+        onStatusFilterChange={setFilterStatus}
+        onRefresh={handleRefresh}
+        loading={loading}
+        dialogOpen={isCreateDialogOpen}
+        onDialogOpenChange={setIsCreateDialogOpen}
+        form={form}
+        onCreateCourse={handleCreateCourse}
+      />
 
-      {/* Course Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Danh sách khóa học ({filteredCourses.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Khóa học</TableHead>
-                <TableHead>Danh mục</TableHead>
-                <TableHead>Cấp độ</TableHead>
-                <TableHead>Giá</TableHead>
-                <TableHead>Học viên</TableHead>
-                <TableHead>Trạng thái</TableHead>
-                <TableHead>Thao tác</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredCourses.map((course) => (
-                <TableRow key={course.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center">
-                        <Eye className="h-6 w-6 text-muted-foreground" />
-                      </div>
-                      <div>
-                        <div className="font-medium">{course.title}</div>
-                        <div className="text-sm text-muted-foreground">
-                          {course.lessonsCount} bài học • {Math.round(course.duration / 60)} giờ
-                        </div>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>{course.category}</TableCell>
-                  <TableCell>{getLevelBadge(course.level)}</TableCell>
-                  <TableCell>
-                    <div className="font-medium">{course.price.toLocaleString('vi-VN')}₫</div>
-                    {course.originalPrice && (
-                      <div className="text-sm text-muted-foreground line-through">
-                        {course.originalPrice.toLocaleString('vi-VN')}₫
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell>{course.studentsCount.toLocaleString()}</TableCell>
-                  <TableCell>{getStatusBadge(course.status)}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEditDialog(course)}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDeleteCourse(course.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      <CourseTable
+        courses={filteredCourses}
+        onEdit={openEditDialog}
+        onDelete={handleDeleteCourse}
+        loading={loading}
+      />
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Chỉnh sửa khóa học</DialogTitle>
-            <DialogDescription>
-              Cập nhật thông tin khóa học
-            </DialogDescription>
           </DialogHeader>
-          <CourseForm 
-            formData={formData} 
-            setFormData={setFormData} 
+          <CourseForm
+            form={form}
             onSubmit={handleEditCourse}
-            onCancel={() => setIsEditDialogOpen(false)}
+            loading={loading}
+            isEdit={true}
           />
         </DialogContent>
       </Dialog>
-    </div>
-  );
-}
-
-// Course Form Component
-function CourseForm({ 
-  formData, 
-  setFormData, 
-  onSubmit, 
-  onCancel 
-}: {
-  formData: CourseFormData;
-  setFormData: (data: CourseFormData) => void;
-  onSubmit: () => void;
-  onCancel: () => void;
-}) {
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="title">Tiêu đề khóa học</Label>
-          <Input
-            id="title"
-            value={formData.title}
-            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-            placeholder="Nhập tiêu đề khóa học"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="category">Danh mục</Label>
-          <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
-            <SelectTrigger>
-              <SelectValue placeholder="Chọn danh mục" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map(category => (
-                <SelectItem key={category} value={category}>{category}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="description">Mô tả</Label>
-        <Textarea
-          id="description"
-          value={formData.description}
-          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-          placeholder="Nhập mô tả khóa học"
-          rows={3}
-        />
-      </div>
-
-      <div className="grid grid-cols-3 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="level">Cấp độ</Label>
-          <Select value={formData.level} onValueChange={(value: any) => setFormData({ ...formData, level: value })}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {levels.map(level => (
-                <SelectItem key={level} value={level}>{level}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="price">Giá (VNĐ)</Label>
-          <Input
-            id="price"
-            type="number"
-            value={formData.price}
-            onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-            placeholder="0"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="originalPrice">Giá gốc (VNĐ)</Label>
-          <Input
-            id="originalPrice"
-            type="number"
-            value={formData.originalPrice}
-            onChange={(e) => setFormData({ ...formData, originalPrice: Number(e.target.value) })}
-            placeholder="0"
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="duration">Thời lượng (phút)</Label>
-          <Input
-            id="duration"
-            type="number"
-            value={formData.duration}
-            onChange={(e) => setFormData({ ...formData, duration: Number(e.target.value) })}
-            placeholder="0"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="lessonsCount">Số bài học</Label>
-          <Input
-            id="lessonsCount"
-            type="number"
-            value={formData.lessonsCount}
-            onChange={(e) => setFormData({ ...formData, lessonsCount: Number(e.target.value) })}
-            placeholder="0"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="status">Trạng thái</Label>
-          <Select value={formData.status} onValueChange={(value: any) => setFormData({ ...formData, status: value })}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {statuses.map(status => (
-                <SelectItem key={status} value={status}>{status}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="thumbnail">URL hình ảnh</Label>
-        <Input
-          id="thumbnail"
-          value={formData.thumbnail}
-          onChange={(e) => setFormData({ ...formData, thumbnail: e.target.value })}
-          placeholder="https://example.com/image.jpg"
-        />
-      </div>
-
-      <div className="flex justify-end gap-2 pt-4">
-        <Button variant="outline" onClick={onCancel}>
-          Hủy
-        </Button>
-        <Button onClick={onSubmit}>
-          Lưu
-        </Button>
-      </div>
     </div>
   );
 }
