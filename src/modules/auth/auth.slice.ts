@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '@/store';
 import { signIn, type SignInDto, type SignInResponse, type UserDto } from './auth.api';
+import type { AxiosError } from 'axios';
 
 export interface AuthState {
   user: UserDto | null;
@@ -31,9 +32,10 @@ export const login = createAsyncThunk<SignInResponse['data'], SignInDto, { rejec
   async (payload, { rejectWithValue }) => {
     try {
       const res = await signIn(payload);
-      return res.data;
+      return res;
     } catch (err: unknown) {
-      const message = (err as any)?.response?.data?.message || 'Đăng nhập thất bại';
+      const axiosErr = err as AxiosError<{ message?: string }>;
+      const message = axiosErr.response?.data?.message ?? 'Đăng nhập thất bại';
       return rejectWithValue(message);
     }
   }
@@ -87,6 +89,7 @@ const authSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
         state.token = action.payload.accessToken;
+        console.log('action.payload.accessToken', action.payload.accessToken);
         state.user = action.payload.user;
         if (typeof window !== 'undefined') {
           localStorage.setItem('accessToken', action.payload.accessToken);

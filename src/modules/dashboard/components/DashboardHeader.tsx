@@ -6,19 +6,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { openSettings } from "@/modules/dashboard/dashboard.slice";
 import dynamic from "next/dynamic";
+import Image from "next/image";
+import { RootState } from "@/store";
 
 const SettingsDialog = dynamic(() => import("@/modules/dashboard/components/SettingsDialog"), { ssr: false });
 
 export function DashboardHeader() {
   const dispatch = useAppDispatch();
+  const role = useAppSelector((state: RootState) => state.auth.user?.role);
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
         <Link href="/" className="flex items-center gap-2 text-base font-semibold">
-          <img src="/logo.png" alt="MeowCourse Logo" className="h-8 w-8 rounded-full" />
+          <Image src="/logo.png" alt="MeowCourse Logo" width={32} height={32} className="h-8 w-8 rounded-full" />
           MeowCourse
         </Link>
 
@@ -34,12 +37,14 @@ export function DashboardHeader() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/admin">
-              <Settings className="size-4 mr-2" />
-              Admin
-            </Link>
-          </Button>
+          {role === 'admin' && (
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/admin">
+                <Settings className="size-4 mr-2" />
+                Admin
+              </Link>
+            </Button>
+          )}
           <Button variant="ghost" size="icon" aria-label="Notifications">
             <Bell className="size-4" />
           </Button>

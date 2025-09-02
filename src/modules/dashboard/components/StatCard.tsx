@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { type Stat } from "@/modules/dashboard/types";
 
 export function StatCard({ label, value, delta, icon }: Stat) {

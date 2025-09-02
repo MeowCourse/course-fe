@@ -5,13 +5,9 @@ import { useForm } from "react-hook-form";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
 import { CourseTable, CourseFilters, CourseForm, type CourseFormData } from "@/modules/admin/course/components";
 import { Course } from "@/modules/admin/types/course";
 

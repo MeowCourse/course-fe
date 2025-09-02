@@ -7,7 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { DialogFooter } from "@/components/ui/dialog";
 import { UseFormReturn } from "react-hook-form";
-import { Course } from "@/modules/admin/types/course";
 
 interface CourseFormData {
   title: string;

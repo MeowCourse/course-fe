@@ -26,7 +26,7 @@ export function UserTable({ users, loading, onDelete, onEdit }: UserTableProps) 
           </tr>
         </thead>
         <tbody>
-          {users.map((user) => (
+          {users?.map((user) => (
             <tr key={user.id} className="border-b">
               <td className="py-2">{user.email}</td>
               <td className="py-2">{user.username}</td>
@@ -61,7 +61,7 @@ export function UserTable({ users, loading, onDelete, onEdit }: UserTableProps) 
               </td>
             </tr>
           ))}
-          {users.length === 0 && !loading && (
+          {users?.length === 0 && !loading && (
             <tr>
               <td colSpan={5} className="py-6 text-center text-muted-foreground">
                 Không có dữ liệu

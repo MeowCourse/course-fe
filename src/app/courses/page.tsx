@@ -162,7 +162,7 @@ const mockCourses: Course[] = [
 ];
 
 const categories = ["Frontend", "Backend", "Programming", "UI/UX", "Mobile", "DevOps"];
-const levels = ["beginner", "intermediate", "advanced"];
+// removed unused 'levels' constant
 const sortOptions = [
   { value: "newest", label: "Mới nhất" },
   { value: "popular", label: "Phổ biến" },

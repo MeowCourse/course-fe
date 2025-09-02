@@ -29,7 +29,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     }
 
     setReady(true);
-  }, [pathname]);
+  }, [pathname, router]);
 
   if (!ready) return null;
 

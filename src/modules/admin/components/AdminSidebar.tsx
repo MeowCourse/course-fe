@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 const menuItems = [
   {
@@ -49,7 +50,7 @@ export function AdminSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-2 px-4 py-2">
-          <img src="/logo.png" alt="MeowCourse" className="h-8 w-8 rounded-full" />
+          <Image src="/logo.png" alt="MeowCourse" width={32} height={32} className="h-8 w-8 rounded-full" />
           <span className="font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
             MeowCourse Admin
           </span>
