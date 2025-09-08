@@ -1,13 +1,26 @@
 import * as pdfjsLib from 'pdfjs-dist';
 
 // Cấu hình worker cho PDF.js
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://unpkg.com/pdfjs-dist@5.4.54/build/pdf.worker.min.js';
 
 export interface PDFThumbnailOptions {
   scale?: number;
   width?: number;
   height?: number;
   quality?: number;
+}
+
+/**
+ * Interface for PDF render context
+ */
+export interface PDFRenderContext {
+  canvasContext: CanvasRenderingContext2D;
+  viewport: {
+    width: number;
+    height: number;
+    scale: number;
+  }; // PDFPageViewport type from pdf.js
 }
 
 /**
@@ -73,10 +86,11 @@ export async function generatePDFThumbnail(
     const renderContext = {
       canvasContext: context,
       viewport: scaledViewport,
+      canvas // Add canvas property required by PDFjs v5
     };
     
-    await page.render(renderContext).promise;
-    
+    const renderTask = page.render(renderContext);
+    await renderTask.promise;
     // Restore context
     context.restore();
     
@@ -94,106 +108,30 @@ export async function generatePDFThumbnail(
 }
 
 /**
- * Generate multiple thumbnails từ PDF
- * @param pdfUrl - URL của file PDF
- * @param pageCount - Số trang cần tạo thumbnail (mặc định là 3)
- * @param options - Tùy chọn cho thumbnail
- * @returns Promise<string[]> - Array các data URL của thumbnails
+ * Chuyển data URL thành File object
+ * @param dataUrl - Data URL của thumbnail
+ * @param filename - Tên file (mặc định là 'thumbnail.jpg')
+ * @returns File object
  */
-export async function generateMultiplePDFThumbnails(
-  pdfUrl: string,
-  pageCount: number = 3,
-  options: PDFThumbnailOptions = {}
-): Promise<string[]> {
-  const {
-    scale = 0.3,
-    width = 150,
-    height = 200,
-    quality = 0.7
-  } = options;
-
+export function dataUrlToFile(dataUrl: string, filename: string = 'thumbnail.jpg'): File {
   try {
-    const loadingTask = pdfjsLib.getDocument(pdfUrl);
-    const pdf = await loadingTask.promise;
+    // Tách phần header và data
+    const arr = dataUrl.split(',');
+    const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+    const bstr = atob(arr[1]);
     
-    const totalPages = pdf.numPages;
-    const pagesToRender = Math.min(pageCount, totalPages);
-    const thumbnails: string[] = [];
+    // Chuyển thành Uint8Array
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
     
-    for (let i = 1; i <= pagesToRender; i++) {
-      const page = await pdf.getPage(i);
-      const viewport = page.getViewport({ scale });
-      
-      const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d');
-      
-      if (!context) continue;
-      
-      canvas.width = width;
-      canvas.height = height;
-      
-      const scaleX = width / viewport.width;
-      const scaleY = height / viewport.height;
-      const finalScale = Math.min(scaleX, scaleY) * scale;
-      
-      const scaledViewport = page.getViewport({ scale: finalScale });
-      
-      const offsetX = (width - scaledViewport.width) / 2;
-      const offsetY = (height - scaledViewport.height) / 2;
-      
-      context.fillStyle = '#ffffff';
-      context.fillRect(0, 0, width, height);
-      
-      context.save();
-      context.translate(offsetX, offsetY);
-      
-      const renderContext = {
-        canvasContext: context,
-        viewport: scaledViewport,
-      };
-      
-      await page.render(renderContext).promise;
-      context.restore();
-      
-      const dataUrl = canvas.toDataURL('image/jpeg', quality);
-      thumbnails.push(dataUrl);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
     }
     
-    pdf.destroy();
-    return thumbnails;
+    // Tạo File object
+    return new File([u8arr], filename, { type: mime });
   } catch (error) {
-    console.error('Error generating multiple PDF thumbnails:', error);
-    throw new Error('Failed to generate PDF thumbnails');
-  }
-}
-
-/**
- * Get PDF metadata
- * @param pdfUrl - URL của file PDF
- * @returns Promise với thông tin metadata
- */
-export async function getPDFMetadata(pdfUrl: string) {
-  try {
-    const loadingTask = pdfjsLib.getDocument(pdfUrl);
-    const pdf = await loadingTask.promise;
-    
-    const metadata = await pdf.getMetadata();
-    const numPages = pdf.numPages;
-    
-    pdf.destroy();
-    
-    return {
-      numPages,
-      title: metadata.info?.Title || '',
-      author: metadata.info?.Author || '',
-      subject: metadata.info?.Subject || '',
-      creator: metadata.info?.Creator || '',
-      producer: metadata.info?.Producer || '',
-      creationDate: metadata.info?.CreationDate || null,
-      modificationDate: metadata.info?.ModDate || null,
-    };
-  } catch (error) {
-    console.error('Error getting PDF metadata:', error);
-    throw new Error('Failed to get PDF metadata');
+    console.error('Error converting data URL to file:', error);
+    throw new Error('Failed to convert data URL to file');
   }
 }

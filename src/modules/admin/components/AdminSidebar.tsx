@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   Users,
   BookOpen,
+  Library,
   Home,
   LogOut,
 } from "lucide-react";
@@ -40,6 +41,11 @@ const menuItems = [
     title: "Quản lý khóa học",
     url: "/admin/courses",
     icon: BookOpen,
+  },
+  {
+    title: "Quản lý thư viện",
+    url: "/admin/library",
+    icon: Library,
   },
 ];
 

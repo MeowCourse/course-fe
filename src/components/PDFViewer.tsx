@@ -11,7 +11,7 @@ interface PDFViewerProps {
 }
 
 export default function PDFViewer({ fileUrl }: PDFViewerProps) {
-  const [error, setError] = useState<string | null>(null);
+  const [error] = useState<string | null>(null);
   
   // Tạo plugin với layout mặc định
   const defaultLayoutPluginInstance = defaultLayoutPlugin({
@@ -21,10 +21,12 @@ export default function PDFViewer({ fileUrl }: PDFViewerProps) {
     ],
   });
 
-  const handleDocumentLoadError = (error: any) => {
-    console.error('PDF load error:', error);
-    setError('Không thể tải tài liệu PDF. Vui lòng thử lại sau.');
-  };
+  // Hàm xử lý lỗi khi tải PDF
+  // Hiện tại đã bị comment trong component Viewer nên tạm thời không sử dụng
+  // const handleDocumentLoadError = (error: Error | string) => {
+  //   console.error('PDF load error:', error);
+  //   setError('Không thể tải tài liệu PDF. Vui lòng thử lại sau.');
+  // };
 
   if (error) {
     return (
@@ -44,7 +46,7 @@ export default function PDFViewer({ fileUrl }: PDFViewerProps) {
           theme="dark"
           fileUrl={fileUrl}
           plugins={[defaultLayoutPluginInstance]}
-          onDocumentLoadError={handleDocumentLoadError}
+          // onDocumentLoadError={handleDocumentLoadError}
           defaultScale={1.0}
         />
       </Worker>
