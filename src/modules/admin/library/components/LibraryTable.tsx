@@ -58,7 +58,7 @@ export function LibraryTable({ entries, onUpdate }: LibraryTableProps) {
               <TableCell>
                 {entry.thumbnailId ? (
                   <Image
-                    src={`/api/storage/get/${entry.thumbnailId}`}
+                    src={`https://c.taskracer.id.vn/storage/get/${entry.thumbnailId}`}
                     alt={entry.title}
                     className="w-12 h-12 object-cover rounded-md"
                     width={48}

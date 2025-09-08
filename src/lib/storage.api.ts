@@ -1,13 +1,16 @@
 import { axiosInstance } from '@/lib/axios';
 
 export interface UploadResponse {
-  id: string;
-  url: string;
-  filename: string;
+  bucket: string;
+  filePath: string;
+  lastModified: string;
+  mimeType: string;
+  objectKey: string;
+  originalName: string;
   size: number;
-  contentType: string;
+  status: 'AVAILABLE' | 'DELETED' | 'PENDING';
+  uploadedBy: string;
 }
-
 export const uploadFile = async (file: File): Promise<UploadResponse> => {
   const formData = new FormData();
   formData.append('file', file);
