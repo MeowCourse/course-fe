@@ -85,7 +85,6 @@ useEffect(() => {
           <TableRow>
             <TableHead>Thumbnail</TableHead>
             <TableHead>Tiêu đề</TableHead>
-            <TableHead>Trạng thái</TableHead>
             <TableHead>Ngày tạo</TableHead>
             <TableHead className="text-right">Thao tác</TableHead>
           </TableRow>
@@ -119,16 +118,6 @@ useEffect(() => {
               <TableCell className="font-medium">
                 <div className="max-w-[200px] truncate" title={entry.title}>
                   {entry.title}
-                </div>
-              </TableCell>
-              <TableCell>
-                <div className="flex flex-col gap-1">
-                  <Badge variant={entry.thumbnailId ? 'default' : 'secondary'}>
-                    {entry.thumbnailId ? 'Có thumbnail' : 'Chưa có thumbnail'}
-                  </Badge>
-                  <Badge variant={'secondary'}>
-                    Chưa có PDF
-                  </Badge>
                 </div>
               </TableCell>
               <TableCell className="text-sm text-gray-500">

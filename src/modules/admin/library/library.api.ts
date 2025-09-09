@@ -15,10 +15,10 @@ export interface CreateLibraryRequest {
 }
 
 export interface AddMediaRequest {
+  fileId: string;
+  thumbnailId: string;
   id: string;
-  file: File;
 }
-
 export interface UploadMediaRequest {
   file: File;
   id: string;
@@ -46,31 +46,24 @@ export const createLibraryEntry = async (data: CreateLibraryRequest): Promise<Li
 
 // Add existing media to library entry
 export const addMediaToLibrary = async (data: AddMediaRequest): Promise<LibraryEntry> => {
-  const formData = new FormData();
-  formData.append('file', data.file);
-
-  const response = await axiosInstance.post(`/library/${data.id}/add-media`, formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
+  const response = await axiosInstance.post(`/library/${data.id}/add-media`, {
+    fileId: data.fileId,
+    thumbnailId: data.thumbnailId
   });
   return response.data;
 };
-
 // Upload media file and add to library entry
 export const uploadMediaToLibrary = async (data: UploadMediaRequest): Promise<LibraryEntry> => {
   const formData = new FormData();
   formData.append('file', data.file);
-  formData.append('id', data.id);
 
-  const response = await axiosInstance.post('/library/upload-media', formData, {
+  const response = await axiosInstance.post(`/library/${data.id}/upload-media`, formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
   });
   return response.data;
 };
-
 // Delete library entry
 export const deleteLibraryEntry = async (id: string): Promise<void> => {
   await axiosInstance.delete(`/library/${id}`);
