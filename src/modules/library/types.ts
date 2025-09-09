@@ -13,8 +13,14 @@ export type LibraryDocument = {
   downloadCount?: number;
   viewCount?: number;
   tags?: string[];
+  documents?: DocumentMedia[];
   createdAt: string;
   updatedAt: string;
+};
+
+export type DocumentMedia = {
+  fileId: string;
+  thumbnailId: string;
 };
 
 export type LibraryFilters = {

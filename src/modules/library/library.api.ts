@@ -29,6 +29,15 @@ export type LibraryDocumentResponse = {
   data: LibraryDocument;
 };
 
+export type UploadMediaPayload = {
+  file: File;
+};
+
+export type AddMediaPayload = {
+  fileId: string;
+  thumbnailId: string;
+};
+
 // Alias để sử dụng trong các hàm trả về trực tiếp
 export type LibraryDocumentData = LibraryDocument;
 
@@ -65,5 +74,24 @@ export async function updateLibraryDocument(id: string, payload: Partial<CreateL
 // Delete library document
 export async function deleteLibraryDocument(id: string) {
   const res = await axiosInstance.delete<{ message: string }>(`/library/${id}`);
+  return res;
+}
+
+// Upload media to library
+export async function uploadMedia(id: string, file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  
+  const res = await axiosInstance.post(`/library/${id}/upload-media`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+  return res;
+}
+
+// Add media document to library
+export async function addMedia(id: string, payload: AddMediaPayload) {
+  const res = await axiosInstance.post(`/library/${id}/add-media`, payload);
   return res;
 }

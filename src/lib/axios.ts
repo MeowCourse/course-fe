@@ -17,6 +17,11 @@ axiosInstance.interceptors.request.use((config) => {
 
 // Automatically extract data from response
 axiosInstance.interceptors.response.use(
-  (response) => response.data,
+  (res) => {
+    if (res.config.responseType === 'blob' || res.config.responseType === 'arraybuffer') {
+      return res;
+    }
+    return res.data;
+  },
   (error) => Promise.reject(error)
 );

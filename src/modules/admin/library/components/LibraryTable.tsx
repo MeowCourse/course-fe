@@ -14,6 +14,9 @@ import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { getMediaFile } from '@/lib/storage.api';
+import { useState, useEffect } from 'react';
 
 interface LibraryTableProps {
   entries: LibraryEntry[];
@@ -21,6 +24,9 @@ interface LibraryTableProps {
 }
 
 export function LibraryTable({ entries, onUpdate }: LibraryTableProps) {
+  const router = useRouter();
+  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
+
   const formatDate = (dateString: string) => {
     try {
       return formatDistanceToNow(new Date(dateString), {
@@ -32,6 +38,39 @@ export function LibraryTable({ entries, onUpdate }: LibraryTableProps) {
     }
   };
 
+  const handleRowClick = (libraryId: string) => {
+    router.push(`/admin/library/${libraryId}/documents`);
+  };
+
+  // Fetch images for entries with thumbnailId
+useEffect(() => {
+    const loadImage = async (entry: LibraryEntry) => {
+      if (entry.thumbnailId && !imageUrls[entry.thumbnailId]) {
+        try {
+          const blob = await getMediaFile(entry.thumbnailId, 'image'); // ← Gọi đúng hàm
+          console.log('blob', blob);
+          const url = URL.createObjectURL(blob);
+          setImageUrls(prev => ({
+            ...prev,
+            [entry.thumbnailId]: url,
+          }));
+        } catch (error) {
+          console.error(`Failed to load image for ${entry.id}:`, error);
+        }
+      }
+    };
+
+    entries.forEach(loadImage);
+
+    return () => {
+      Object.values(imageUrls).forEach(url => {
+        if (url.startsWith('blob:')) {
+          URL.revokeObjectURL(url);
+        }
+      });
+    };
+  }, [entries]);
+
   if (entries.length === 0) {
     return (
       <div className="text-center py-8">
@@ -39,7 +78,6 @@ export function LibraryTable({ entries, onUpdate }: LibraryTableProps) {
       </div>
     );
   }
-
   return (
     <div className="rounded-md border">
       <Table>
@@ -54,16 +92,24 @@ export function LibraryTable({ entries, onUpdate }: LibraryTableProps) {
         </TableHeader>
         <TableBody>
           {entries.map((entry) => (
-            <TableRow key={entry.id}>
+            <TableRow 
+              key={entry.id} 
+              className="cursor-pointer hover:bg-gray-50"
+              onClick={() => handleRowClick(entry.id)}
+            >
               <TableCell>
-                {entry.thumbnailId ? (
+                {entry.thumbnailId && imageUrls[entry.thumbnailId] ? (
                   <Image
-                    src={`https://c.taskracer.id.vn/storage/get/${entry.thumbnailId}`}
+                    src={imageUrls[entry.thumbnailId]}
                     alt={entry.title}
                     className="w-12 h-12 object-cover rounded-md"
                     width={48}
                     height={48}
                   />
+                ) : entry.thumbnailId ? (
+                  <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
+                    <span className="text-xs text-gray-500">Loading...</span>
+                  </div>
                 ) : (
                   <div className="w-12 h-12 bg-gray-200 rounded-md flex items-center justify-center">
                     <span className="text-xs text-gray-500">No img</span>
@@ -88,7 +134,7 @@ export function LibraryTable({ entries, onUpdate }: LibraryTableProps) {
               <TableCell className="text-sm text-gray-500">
                 {formatDate(entry.createdAt)}
               </TableCell>
-              <TableCell>
+              <TableCell onClick={(e) => e.stopPropagation()}>
                 <LibraryActionButtons
                   entry={entry}
                   onUpdate={onUpdate}

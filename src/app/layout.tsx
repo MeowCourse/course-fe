@@ -4,6 +4,7 @@ import "./globals.css";
 import { ReduxProvider } from "@/components/providers/redux-provider";
 import { AuthGuard } from "@/components/providers/auth-guard";
 import { AdminGuard } from "@/components/providers/admin-guard";
+import { Toaster } from "sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -51,6 +52,7 @@ export default function RootLayout({
             </AdminGuard>
           </AuthGuard>
         </ReduxProvider>
+        <Toaster richColors position="top-right" />
       </body>
     </html>
   );
