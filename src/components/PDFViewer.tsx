@@ -1,17 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Worker, Viewer } from "@react-pdf-viewer/core";
 import { defaultLayoutPlugin } from "@react-pdf-viewer/default-layout";
 import "@react-pdf-viewer/core/lib/styles/index.css";
 import "@react-pdf-viewer/default-layout/lib/styles/index.css";
+import { getMediaFile } from "@/lib/storage.api";
 
 interface PDFViewerProps {
-  fileUrl: string;
+  fileId: string;
 }
 
-export default function PDFViewer({ fileUrl }: PDFViewerProps) {
-  const [error] = useState<string | null>(null);
+export default function PDFViewer({ fileId }: PDFViewerProps) {
+  const [error, setError] = useState<string | null>(null);
+  const [pdfData, setPdfData] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   
   // Tạo plugin với layout mặc định
   const defaultLayoutPluginInstance = defaultLayoutPlugin({
@@ -21,12 +24,34 @@ export default function PDFViewer({ fileUrl }: PDFViewerProps) {
     ],
   });
 
-  // Hàm xử lý lỗi khi tải PDF
-  // Hiện tại đã bị comment trong component Viewer nên tạm thời không sử dụng
-  // const handleDocumentLoadError = (error: Error | string) => {
-  //   console.error('PDF load error:', error);
-  //   setError('Không thể tải tài liệu PDF. Vui lòng thử lại sau.');
-  // };
+  useEffect(() => {
+    const fetchPDF = async () => {
+      try {
+        setLoading(true);
+        const blob = await getMediaFile(fileId, 'pdf');
+        const pdfUrl = URL.createObjectURL(blob);
+        setPdfData(pdfUrl);
+      } catch (err) {
+        console.error('Error fetching PDF:', err);
+        setError('Không thể tải tài liệu PDF. Vui lòng thử lại sau.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPDF();
+  }, [fileId]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96 bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Đang tải PDF...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (error) {
     return (
@@ -39,14 +64,17 @@ export default function PDFViewer({ fileUrl }: PDFViewerProps) {
     );
   }
 
+  if (!pdfData) {
+    return null;
+  }
+
   return (
     <div className="h-screen">
       <Worker workerUrl="https://unpkg.com/pdfjs-dist@5.4.54/build/pdf.worker.mjs">
         <Viewer
           theme="dark"
-          fileUrl={fileUrl}
+          fileUrl={pdfData}
           plugins={[defaultLayoutPluginInstance]}
-          // onDocumentLoadError={handleDocumentLoadError}
           defaultScale={1.0}
         />
       </Worker>

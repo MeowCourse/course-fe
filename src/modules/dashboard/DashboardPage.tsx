@@ -14,29 +14,29 @@ const stats: Stat[] = [
   {
     id: "enrolled",
     label: "Khóa học đã ghi danh",
-    value: 12,
-    delta: { value: 8 },
+    value: 0,
+    delta: { value: 0 },
     icon: <Users className="size-4 text-muted-foreground" />,
   },
   {
     id: "in-progress",
     label: "Đang học",
-    value: 5,
-    delta: { value: 12 },
+    value: 0,
+    delta: { value: 0 },
     icon: <PlayCircle className="size-4 text-muted-foreground" />,
   },
   {
     id: "completed",
     label: "Hoàn thành",
-    value: 7,
-    delta: { value: 3 },
+    value: 0,
+    delta: { value: 0 },
     icon: <BookOpen className="size-4 text-muted-foreground" />,
   },
   {
     id: "weekly",
     label: "Giờ học tuần này",
-    value: 14,
-    delta: { value: -5 },
+    value: 0,
+    delta: { value: 0 },
     icon: <LineChart className="size-4 text-muted-foreground" />,
   },
 ];
@@ -77,9 +77,9 @@ export default function DashboardPage() {
             <h1 className="text-2xl font-semibold tracking-tight">Bảng điều khiển</h1>
             <p className="text-sm text-muted-foreground">Tổng quan hoạt động học tập của bạn</p>
           </div>
-          <Button asChild>
+          {/* <Button asChild>
             <Link href="/courses">Khám phá khóa học</Link>
-          </Button>
+          </Button> */}
         </section>
 
         <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -92,18 +92,19 @@ export default function DashboardPage() {
           <div className="grid gap-4 lg:col-span-2">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Khóa học đang học</CardTitle>
+              <CardTitle className="text-base">Khóa học đang học</CardTitle>
               </CardHeader>
-              <CardContent className="grid gap-4 sm:grid-cols-2">
-                {courses.map((c) => (
-                  <CourseItem key={c.id} {...c} />
-                ))}
+              <CardContent>
+                <div className="text-center text-muted-foreground py-8">
+                Bạn chưa bắt đầu học khoá nào.<br />
+                Hãy bắt đầu học ngay!
+                </div>
               </CardContent>
             </Card>
           </div>
           <div className="grid gap-4">
             <QuickLinks />
-            <Card>
+            {/* <Card>
               <CardHeader>
                 <CardTitle className="text-base">Gợi ý cho bạn</CardTitle>
               </CardHeader>
@@ -120,7 +121,7 @@ export default function DashboardPage() {
                   </Link>
                 ))}
               </CardContent>
-            </Card>
+            </Card> */}
           </div>
         </section>
       </main>

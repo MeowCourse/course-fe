@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { deleteLibraryEntry, addMediaToLibrary, LibraryEntry } from '../library.api';
+import { deleteLibraryEntry, uploadMediaToLibrary, LibraryEntry } from '../library.api';
 import { toast } from 'sonner';
 
 interface LibraryActionButtonsProps {
@@ -65,10 +65,9 @@ export function LibraryActionButtons({ entry, onUpdate, onDelete }: LibraryActio
 
     try {
       setIsUploading(true);
-      await addMediaToLibrary({
+      await uploadMediaToLibrary({
         id: entry.id,
         file: uploadFile,
-
       });
       toast.success(`Upload ${uploadType === 'thumbnail' ? 'thumbnail' : 'PDF'} thành công!`);
       setUploadDialogOpen(false);

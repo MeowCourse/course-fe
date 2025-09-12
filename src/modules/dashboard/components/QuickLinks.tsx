@@ -3,12 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, BookOpen, ListChecks, FileText, User, Settings, BarChart3 } from "lucide-react";
 
 const links = [
-  { href: "/courses", label: "Tất cả khóa học", icon: BookOpen },
-  { href: "/my-learning", label: "Khóa học của tôi", icon: ListChecks },
   { href: "/library", label: "Thư viện tài liệu", icon: FileText },
-  { href: "/profile", label: "Hồ sơ cá nhân", icon: User },
-  { href: "/analytics", label: "Thống kê học tập", icon: BarChart3 },
-  { href: "/settings", label: "Cài đặt", icon: Settings },
 ];
 
 export function QuickLinks() {
