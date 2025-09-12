@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpen, LineChart, PlayCircle, Users } from "lucide-react";
-import { DashboardHeader } from "@/modules/dashboard/components/DashboardHeader";
+
 import { StatCard } from "@/modules/dashboard/components/StatCard";
 import { CourseItem } from "@/modules/dashboard/components/CourseItem";
 import { QuickLinks } from "@/modules/dashboard/components/QuickLinks";
@@ -71,7 +71,6 @@ const courses: Course[] = [
 export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-background">
-      <DashboardHeader />
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-6">
         <section className="flex items-center justify-between">
           <div>

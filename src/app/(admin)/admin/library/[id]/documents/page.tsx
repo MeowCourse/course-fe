@@ -1,28 +1,24 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { getLibraryDocumentById } from '@/modules/library/library.api';
-import { LibraryDocument } from '@/modules/library/types';
+import { useEffect, useState, useCallback } from 'react';
+import { getLibraryDocumentById, LibraryDetail } from '@/modules/library/library.api';
 import { DocumentsTable } from '@/modules/admin/library/components/DocumentsTable';
 import { AddDocumentDialog } from '@/modules/admin/library/components/AddDocumentDialog';
 import { toast } from 'sonner';
-import { FileText } from 'lucide-react';
 
 export default function LibraryDocumentsPage() {
   const params = useParams();
   const libraryId = params.id as string;
-  const [library, setLibrary] = useState<LibraryDocument | null>(null);
+  const [library, setLibrary] = useState<LibraryDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadLibrary();
-  }, [libraryId]);
-
-  const loadLibrary = async () => {
+  const loadLibrary = useCallback(async () => {
     try {
       setLoading(true);
+      console.log('Loading library with ID:', libraryId);
       const data = await getLibraryDocumentById(libraryId);
+      console.log('Loaded library data:', data);
       setLibrary(data);
     } catch (error) {
       console.error('Error loading library:', error);
@@ -30,7 +26,11 @@ export default function LibraryDocumentsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [libraryId]);
+
+  useEffect(() => {
+    loadLibrary();
+  }, [loadLibrary]);
 
   const handleDocumentAdded = () => {
     loadLibrary(); // Reload to show new document
@@ -64,7 +64,6 @@ export default function LibraryDocumentsPage() {
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold mb-2">{library.title}</h1>
-          <p className="text-gray-600">{library.description}</p>
         </div>
         <AddDocumentDialog 
           libraryId={libraryId} 
@@ -73,8 +72,7 @@ export default function LibraryDocumentsPage() {
       </div>
 
       <DocumentsTable 
-        documents={library.documents || []} 
-        loading={loading}
+        documents={library.filesMetadata || []} 
       />
     </div>
   );

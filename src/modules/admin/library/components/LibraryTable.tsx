@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
+
 import { formatDistanceToNow } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import Image from 'next/image';
@@ -69,7 +69,7 @@ useEffect(() => {
         }
       });
     };
-  }, [entries]);
+  }, [entries, imageUrls]);
 
   if (entries.length === 0) {
     return (

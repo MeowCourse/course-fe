@@ -1,36 +1,34 @@
 import { axiosInstance } from '@/lib/axios';
-import { LibraryDocument } from './types';
+
+export type LibraryDocument = {
+  id: string;
+  title: string;
+  thumbnailId: string;
+  visible?: boolean;
+};
+
+export type LibraryDetail = {
+    id: string;
+    title: string;
+    filesMetadata: FileMetadata[];
+    thumbnailId: string;
+    visible: boolean;
+};
+
+export type FileMetadata = {
+    id: string;
+    thumbnailId: string;
+};
 
 export type GetLibraryQuery = {
   page?: number;
   limit?: number;
-  search?: string;
-  category?: string;
 };
 
-export type PaginatedLibraryResponse = {
-  data: LibraryDocument[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-};
-
-export type CreateLibraryDocumentPayload = {
+export type CreateLibraryPayload = {
   title: string;
-  description: string;
-  type: string;
-  category?: string;
-};
-
-export type LibraryDocumentResponse = {
-  data: LibraryDocument;
-};
-
-export type UploadMediaPayload = {
-  file: File;
+  thumbnailId: string;
+  visible: boolean;
 };
 
 export type AddMediaPayload = {
@@ -38,60 +36,35 @@ export type AddMediaPayload = {
   thumbnailId: string;
 };
 
-// Alias để sử dụng trong các hàm trả về trực tiếp
-export type LibraryDocumentData = LibraryDocument;
-
-// Get all library documents with pagination and search
-export async function getLibraryDocuments(params: GetLibraryQuery = {}): Promise<PaginatedLibraryResponse> {
-  const res = await axiosInstance.get<PaginatedLibraryResponse>('/library', { params });
+export async function getLibraryDocuments(params: GetLibraryQuery = {}): Promise<LibraryDocument[]> {
+  const res = await axiosInstance.get<LibraryDocument[]>('/library', { params });
   return res.data;
 }
 
-// Get single library document by ID
-export async function getLibraryDocument(id: string) {
-  const res = await axiosInstance.get<LibraryDocumentResponse>(`/library/${id}`);
-  return res;
+export async function getLibraryDocumentById(id: string): Promise<LibraryDetail> {
+  const res = await axiosInstance.get<LibraryDetail>(`/library/${id}`);
+  return res.data;
 }
 
-// Get single library document by ID and return only the data
-export async function getLibraryDocumentById(id: string): Promise<LibraryDocument> {
-  const res = await axiosInstance.get<LibraryDocumentResponse>(`/library/${id}`);
-  return res.data.data;
+export async function createLibraryDocument(payload: CreateLibraryPayload): Promise<LibraryDocument> {
+  const res = await axiosInstance.post<LibraryDocument>('/library', payload);
+  return res.data;
 }
 
-// Create new library document
-export async function createLibraryDocument(payload: CreateLibraryDocumentPayload) {
-  const res = await axiosInstance.post<LibraryDocumentResponse>('/library', payload);
-  return res;
+export async function deleteLibraryDocument(id:string): Promise<void> {
+    await axiosInstance.delete(`/library/${id}`);
 }
 
-// Update library document
-export async function updateLibraryDocument(id: string, payload: Partial<CreateLibraryDocumentPayload>) {
-  const res = await axiosInstance.put<LibraryDocumentResponse>(`/library/${id}`, payload);
-  return res;
-}
-
-// Delete library document
-export async function deleteLibraryDocument(id: string) {
-  const res = await axiosInstance.delete<{ message: string }>(`/library/${id}`);
-  return res;
-}
-
-// Upload media to library
 export async function uploadMedia(id: string, file: File) {
-  const formData = new FormData();
-  formData.append('file', file);
-  
-  const res = await axiosInstance.post(`/library/${id}/upload-media`, formData, {
+  const res = await axiosInstance.post(`/library/${id}/upload-media`, file, {
     headers: {
-      'Content-Type': 'multipart/form-data',
+      'Content-Type': file.type,
     },
   });
-  return res;
+  return res.data;
 }
 
-// Add media document to library
 export async function addMedia(id: string, payload: AddMediaPayload) {
   const res = await axiosInstance.post(`/library/${id}/add-media`, payload);
-  return res;
+  return res.data;
 }

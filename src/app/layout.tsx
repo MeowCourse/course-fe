@@ -5,6 +5,7 @@ import { ReduxProvider } from "@/components/providers/redux-provider";
 import { AuthGuard } from "@/components/providers/auth-guard";
 import { AdminGuard } from "@/components/providers/admin-guard";
 import { Toaster } from "sonner";
+import { DashboardHeader } from "@/modules/dashboard/components/DashboardHeader";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -48,6 +49,7 @@ export default function RootLayout({
         <ReduxProvider>
           <AuthGuard>
             <AdminGuard>
+              <DashboardHeader />
               {children}
             </AdminGuard>
           </AuthGuard>

@@ -1,19 +1,31 @@
+// Library represents a collection of documents
+export type Library = {
+  id: string;
+  title: string;
+  description?: string;
+  thumbnailId?: string;
+  documentsCount: number;
+  visible: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// Document represents individual files within a library
 export type LibraryDocument = {
   id: string;
   title: string;
-  description: string;
-  type: 'PDF' | 'DOC' | 'DOCX' | 'PPT' | 'PPTX' | 'XLS' | 'XLSX' | 'TXT' | 'OTHER';
-  category: string;
-  size: string;
-  uploadDate: string;
-  fileName: string;
-  filePath: string;
-  author: string;
-  thumbnail?: string;
-  downloadCount?: number;
-  viewCount?: number;
-  tags?: string[];
-  documents?: DocumentMedia[];
+  description?: string;
+  libraryId: string;
+  filesMetadata: {
+    id: string;
+    fileName: string;
+    fileSize: number;
+    mimeType: string;
+    thumbnailId: string | null;
+  }[];
+  thumbnailId?: string;
+  filePath?: string;
+  visible: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -29,11 +41,29 @@ export type LibraryFilters = {
   type: string;
 };
 
+export type DocumentFilters = {
+  search: string;
+  type: string;
+};
+
 export type LibraryState = {
-  documents: LibraryDocument[];
+  libraries: Library[];
   loading: boolean;
   error: string | null;
   filters: LibraryFilters;
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+};
+
+export type DocumentState = {
+  documents: LibraryDocument[];
+  loading: boolean;
+  error: string | null;
+  filters: DocumentFilters;
   pagination: {
     page: number;
     limit: number;

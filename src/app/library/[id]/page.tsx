@@ -1,42 +1,90 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { ArrowLeft, Download } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, FileText } from 'lucide-react';
 import Link from 'next/link';
-import PDFViewer from '@/components/PDFViewer';
-import { getLibraryDocumentById } from '@/modules/library/library.api';
-import { LibraryDocument } from '@/modules/library/types';
+import Image from 'next/image';
+import { getLibraryDocumentById, LibraryDetail  } from '../../../modules/library/library.api';
+import { getMediaFile } from '@/lib/storage.api';
 
-export default function DocumentPage() {
-  const params = useParams();
-  const id = params.id as string;
-  
-  const [document, setDocument] = useState<LibraryDocument | null>(null);
+
+export default function LibraryDetailPage() {
+  const [id, setId] = useState<string | null>(null);
+  const [library, setLibrary] = useState<LibraryDetail | null>(null);
+  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchDocument() {
-      try {
-        setLoading(true);
-        setError(null);
-        const doc = await getLibraryDocumentById(id);
-        setDocument(doc);
-      } catch (err) {
-        console.error('Error fetching document:', err);
-        setError('Không thể tải tài liệu. Vui lòng thử lại sau.');
-      } finally {
-        setLoading(false);
-      }
-    }
+    const pathParts = window.location.pathname.split('/');
+    const docId = pathParts.pop() || null;
+    setId(docId);
+  }, []);
 
-    if (id) {
-      fetchDocument();
+  const fetchLibraryData = useCallback(async () => {
+    if (!id) return;
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Giả sử getLibraryDocumentById trả về cấu trúc { data: { ... } }
+      const response = await getLibraryDocumentById(id);
+      setLibrary(response);
+
+    } catch (err) {
+      console.error('Error fetching library data:', err);
+      setError('Không thể tải thông tin thư viện. Vui lòng thử lại sau.');
+    } finally {
+      setLoading(false);
     }
   }, [id]);
+
+  useEffect(() => {
+    if (id) {
+      fetchLibraryData();
+    }
+  }, [id, fetchLibraryData]);
+  
+  // useEffect để tìm nạp hình ảnh cho các file
+  useEffect(() => {
+    const fetchImages = async () => {
+      if (!library?.filesMetadata) return;
+
+      const newImageUrls: Record<string, string> = {};
+      
+      for (const file of library.filesMetadata) {
+        if (file.thumbnailId && !imageUrls[file.thumbnailId]) {
+          try {
+            const blob = await getMediaFile(file.thumbnailId, 'image');
+            const url = URL.createObjectURL(blob);
+            newImageUrls[file.thumbnailId] = url;
+          } catch (error) {
+            console.error('Error fetching image:', error);
+            newImageUrls[file.thumbnailId] = 'error';
+          }
+        }
+      }
+      
+      if (Object.keys(newImageUrls).length > 0) {
+        setImageUrls(prev => ({ ...prev, ...newImageUrls }));
+      }
+    };
+
+    fetchImages();
+
+    // Hàm dọn dẹp
+    return () => {
+      Object.values(imageUrls).forEach(url => {
+        if (url.startsWith('blob:')) {
+          URL.revokeObjectURL(url);
+        }
+      });
+    };
+  }, [library?.filesMetadata, imageUrls]);
+
 
   if (loading) {
     return (
@@ -44,24 +92,24 @@ export default function DocumentPage() {
         <div className="flex items-center justify-center h-96">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
-            <p className="text-muted-foreground">Đang tải tài liệu...</p>
+            <p className="text-muted-foreground">Đang tải thư viện...</p>
           </div>
         </div>
       </div>
     );
   }
 
-  if (error || !document) {
+  if (error || !library) {
     return (
       <div className="container mx-auto p-6">
         <div className="flex flex-col items-center justify-center h-96 gap-4">
           <div className="text-center">
-            <p className="text-destructive text-lg mb-4">{error || 'Không tìm thấy tài liệu'}</p>
+            <p className="text-destructive text-lg mb-4">{error || 'Không tìm thấy thư viện'}</p>
           </div>
           <Button asChild>
             <Link href="/library">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Quay lại thư viện
+              Quay lại danh sách
             </Link>
           </Button>
         </div>
@@ -71,37 +119,54 @@ export default function DocumentPage() {
 
   return (
     <div className="container mx-auto p-6">
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <Button variant="outline" size="sm" asChild className="mb-2">
-            <Link href="/library">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Quay lại thư viện
-            </Link>
-          </Button>
-          <h1 className="text-2xl font-bold">{document.title}</h1>
-          {document.description && (
-            <p className="text-muted-foreground mt-2">{document.description}</p>
-          )}
+      <div className="mb-8">
+        <div className="flex items-center gap-2 mb-4">
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/library">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Thư viện tài liệu
+              </Link>
+            </Button>
         </div>
-        
-        {document.filePath && (
-          <Button asChild>
-            <a href={document.filePath} download target="_blank" rel="noopener noreferrer">
-              <Download className="mr-2 h-4 w-4" />
-              Tải xuống
-            </a>
-          </Button>
-        )}
+        <h1 className="text-3xl font-bold mb-2">{library.title}</h1>
+         <Badge variant={library.visible ? "default" : "secondary"} className="text-xs">
+            {library.visible ? "Công khai" : "Riêng tư"}
+        </Badge>
       </div>
 
-      <Card>
-        <CardContent className="p-0">
-          {document.filePath && (
-            <PDFViewer fileUrl={document.filePath} />
-          )}
-        </CardContent>
-      </Card>
+      {/* Grid of documents */}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {library.filesMetadata.map((file, index) => {
+          const imageUrl = file.thumbnailId ? imageUrls[file.thumbnailId] : null;
+
+          return (
+            <a href={`/library/${library.id}/${file.id}`} key={file.id || index} className="block">
+                <Card className="flex flex-col h-full hover:shadow-lg transition-shadow group cursor-pointer">
+                  <CardHeader>
+                      <CardTitle className="text-sm line-clamp-2 group-hover:text-primary transition-colors">Tài liệu #{index + 1}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex-grow flex flex-col justify-between">
+                    <div className="aspect-video bg-muted rounded-md overflow-hidden flex items-center justify-center mb-4">
+                      {imageUrl && imageUrl !== 'error' ? (
+                        <Image
+                           src={imageUrl}
+                           alt={`Tài liệu ${index + 1}`}
+                           width={300}
+                           height={200}
+                           className="w-full h-full object-cover"
+                         />
+                      ) : file.thumbnailId ? (
+                        <p className="text-xs text-muted-foreground">{imageUrl === 'error' ? 'Lỗi ảnh' : 'Đang tải...'}</p>
+                      ) : (
+                        <FileText className="h-8 w-8 text-muted-foreground" />
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+            </a>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { DocumentMedia } from '@/modules/library/types';
+import { FileMetadata } from '@/modules/library/library.api';
 import {
   Table,
   TableBody,
@@ -17,11 +17,11 @@ import { useState, useEffect } from 'react';
 import { getMediaFile } from '@/lib/storage.api';
 
 interface DocumentsTableProps {
-  documents: DocumentMedia[];
+  documents: FileMetadata[];
   onUpdate?: () => void;
 }
 
-export function DocumentsTable({ documents, onUpdate }: DocumentsTableProps) {
+export function DocumentsTable({ documents }: DocumentsTableProps) {
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
 
   // Fetch images for documents with thumbnailId
@@ -56,7 +56,7 @@ export function DocumentsTable({ documents, onUpdate }: DocumentsTableProps) {
         }
       });
     };
-  }, [documents]);
+  }, [documents, imageUrls]);
 
   const handleViewPDF = async (fileId: string) => {
     try {
@@ -89,7 +89,7 @@ export function DocumentsTable({ documents, onUpdate }: DocumentsTableProps) {
       <div className="text-center py-8">
         <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
         <p className="text-gray-500">Chưa có tài liệu nào trong thư viện này</p>
-        <p className="text-sm text-gray-400">Sử dụng nút "Thêm tài liệu" để thêm tài liệu mới</p>
+        <p className="text-sm text-gray-400">Sử dụng nút &quot;Thêm tài liệu&quot; để thêm tài liệu mới</p>
       </div>
     );
   }
@@ -137,19 +137,19 @@ export function DocumentsTable({ documents, onUpdate }: DocumentsTableProps) {
                   <Badge variant={doc.thumbnailId ? 'default' : 'secondary'}>
                     {doc.thumbnailId ? 'Có thumbnail' : 'Chưa có thumbnail'}
                   </Badge>
-                  <Badge variant={doc.fileId ? 'default' : 'secondary'}>
-                    {doc.fileId ? 'Có PDF' : 'Chưa có PDF'}
+                  <Badge variant={doc.id ? 'default' : 'secondary'}>
+                    {doc.id ? 'Có PDF' : 'Chưa có PDF'}
                   </Badge>
                 </div>
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
-                  {doc.fileId && (
+                  {doc.id && (
                     <>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleViewPDF(doc.fileId!)}
+                        onClick={() => handleViewPDF(doc.id!)}
                       >
                         <Eye className="h-4 w-4 mr-1" />
                         Xem
@@ -157,7 +157,7 @@ export function DocumentsTable({ documents, onUpdate }: DocumentsTableProps) {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleDownloadPDF(doc.fileId!, index)}
+                        onClick={() => handleDownloadPDF(doc.id!, index)}
                       >
                         <Download className="h-4 w-4 mr-1" />
                         Tải

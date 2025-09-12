@@ -29,24 +29,35 @@ export const getFile = async (id: string): Promise<UploadResponse> => {
   return response.data;
 };
 
-export const getMediaFile = async (id: string, type: 'image' | 'video' = 'image'): Promise<Blob> => {
+export const getMediaFile = async (id: string, type: 'image' | 'video' | 'pdf' = 'image'): Promise<Blob> => {
   try {
+    let acceptHeader = 'image/*';
+    let expectedContentType = 'image/';
+    
+    if (type === 'video') {
+      acceptHeader = 'video/*';
+      expectedContentType = 'video/';
+    } else if (type === 'pdf') {
+      acceptHeader = 'application/pdf';
+      expectedContentType = 'application/pdf';
+    }
+
     const response = await axiosInstance.get(`/storage/get/${id}`, {
-      responseType: 'blob', // ← BẮT BUỘC
+      responseType: 'blob', // ← BẮT BUỘC để nhận về dữ liệu blob
       headers: {
-        Accept: type === 'image' ? 'image/*' : 'video/*',
+        Accept: acceptHeader,
       },
     });
 
     const contentType = response.headers['content-type'];
-    if (!contentType?.startsWith('image/')) {
-      throw new Error(`Not an image: ${contentType}`);
+    if (!contentType?.startsWith(expectedContentType)) {
+      throw new Error(`Loại nội dung không hợp lệ. Mong đợi '${expectedContentType}', nhận được '${contentType}'`);
     }
 
     return response.data; // ← Trả về Blob
   } catch (error) {
-    console.error('Error in getMediaFile:', error);
-    throw error; // ném lỗi để component xử lý
+    console.error('Lỗi trong getMediaFile:', error);
+    throw error; // Ném lỗi để component có thể xử lý
   }
 };
 
