@@ -70,7 +70,7 @@ export default function PDFViewer({ fileId }: PDFViewerProps) {
 
   return (
     <div className="h-screen">
-      <Worker workerUrl="https://unpkg.com/pdfjs-dist@5.4.54/build/pdf.worker.mjs">
+      <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js">
         <Viewer
           theme="dark"
           fileUrl={pdfData}

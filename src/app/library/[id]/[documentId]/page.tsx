@@ -9,7 +9,9 @@ import { Download, FileText, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import PDFViewer from '@/components/PDFViewer';
+import dynamic from 'next/dynamic';
+
+const PDFViewer = dynamic(() => import('@/components/PDFViewer'), { ssr: false });
 
 import { getLibraryDocumentById, LibraryDetail, FileMetadata } from '@/modules/library/library.api';
 import { getMediaFile } from '@/lib/storage.api';
