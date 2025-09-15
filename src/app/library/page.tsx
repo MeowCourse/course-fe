@@ -131,7 +131,6 @@ export default function LibraryPage() {
                 <Card className="hover:shadow-lg transition-shadow group cursor-pointer h-full">
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">
-                      <div className="text-2xl mb-2">📚</div>
                       <Badge variant={library.visible ? "default" : "secondary"} className="text-xs">
                         {library.visible ? "Công khai" : "Riêng tư"}
                       </Badge>

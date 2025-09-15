@@ -32,10 +32,6 @@ export const getLibraryEntries = async (): Promise<LibraryEntry[]> => {
 
 // Create new library entry
 export const createLibraryEntry = async (data: CreateLibraryRequest): Promise<LibraryEntry> => {
-  const formData = new FormData();
-  formData.append('title', data.title);
-  formData.append('thumbnailId', data.thumbnailId);
-  formData.append('visible', data.visible.toString());
   const response = await axiosInstance.post('/library', {
     title: data.title,
     thumbnailId: data.thumbnailId,
@@ -71,21 +67,6 @@ export const deleteLibraryEntry = async (id: string): Promise<void> => {
 
 // Update library entry
 export const updateLibraryEntry = async (id: string, data: Partial<CreateLibraryRequest>): Promise<LibraryEntry> => {
-  const formData = new FormData();
-  if (data.title) {
-    formData.append('title', data.title);
-  }
-  if (data.thumbnailId) {
-    formData.append('thumbnailId', data.thumbnailId);
-  }
-  if (data.visible !== undefined) {
-    formData.append('visible', data.visible.toString());
-  }
-
-  const response = await axiosInstance.put(`/library/${id}`, formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-  });
+  const response = await axiosInstance.put(`/library/${id}`, data);
   return response.data;
 };
