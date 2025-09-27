@@ -1,53 +1,34 @@
 import { axiosInstance } from '@/lib/axios';
+import { timeAgo } from '@/lib/time';
+import mockLibraryDocuments from './mock';
+import type {
+  ApiLibraryDocument,
+  ApiLibraryDetail,
+  ApiFileMetadata,
+  ApiGetLibraryQuery,
+  ApiCreateLibraryPayload,
+  ApiAddMediaPayload,
+} from './types';
 
-export type LibraryDocument = {
-  id: string;
-  title: string;
-  thumbnailId: string;
-  visible?: boolean;
-};
+export async function getLibraryDocuments(params: ApiGetLibraryQuery = {}): Promise<ApiLibraryDocument[]> {
+  const useMock = process.env.NEXT_PUBLIC_USE_MOCK_API === 'true'
+  if (useMock) {
+    // simulate network delay
+    await new Promise((r) => setTimeout(r, 200))
+    return mockLibraryDocuments
+  }
 
-export type LibraryDetail = {
-    id: string;
-    title: string;
-    filesMetadata: FileMetadata[];
-    thumbnailId: string;
-    visible: boolean;
-};
+  const res = await axiosInstance.get<ApiLibraryDocument[]>('/library', { params })
+  return res.data
+}
 
-export type FileMetadata = {
-    id: string;
-    thumbnailId: string;
-};
-
-export type GetLibraryQuery = {
-  page?: number;
-  limit?: number;
-};
-
-export type CreateLibraryPayload = {
-  title: string;
-  thumbnailId: string;
-  visible: boolean;
-};
-
-export type AddMediaPayload = {
-  fileId: string;
-  thumbnailId: string;
-};
-
-export async function getLibraryDocuments(params: GetLibraryQuery = {}): Promise<LibraryDocument[]> {
-  const res = await axiosInstance.get<LibraryDocument[]>('/library', { params });
+export async function getLibraryDocumentById(id: string): Promise<ApiLibraryDetail> {
+  const res = await axiosInstance.get<ApiLibraryDetail>(`/library/${id}`);
   return res.data;
 }
 
-export async function getLibraryDocumentById(id: string): Promise<LibraryDetail> {
-  const res = await axiosInstance.get<LibraryDetail>(`/library/${id}`);
-  return res.data;
-}
-
-export async function createLibraryDocument(payload: CreateLibraryPayload): Promise<LibraryDocument> {
-  const res = await axiosInstance.post<LibraryDocument>('/library', payload);
+export async function createLibraryDocument(payload: ApiCreateLibraryPayload): Promise<ApiLibraryDocument> {
+  const res = await axiosInstance.post<ApiLibraryDocument>('/library', payload);
   return res.data;
 }
 
@@ -64,7 +45,7 @@ export async function uploadMedia(id: string, file: File) {
   return res.data;
 }
 
-export async function addMedia(id: string, payload: AddMediaPayload) {
+export async function addMedia(id: string, payload: ApiAddMediaPayload) {
   const res = await axiosInstance.post(`/library/${id}/add-media`, payload);
   return res.data;
 }

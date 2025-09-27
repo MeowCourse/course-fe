@@ -30,6 +30,47 @@ export type LibraryDocument = {
   updatedAt: string;
 };
 
+// API-specific types used by the library API module
+export type ApiFileMetadata = {
+  id: string;
+  thumbnailId: string | null;
+};
+
+export type ApiLibraryDocument = {
+  id: string;
+  title: string;
+  thumbnailId: string | null;
+  description?: string;
+  updatedAt?: string;
+  visible?: boolean;
+};
+
+export type ApiLibraryDetail = {
+  id: string;
+  title: string;
+  filesMetadata: ApiFileMetadata[];
+  thumbnailId: string | null;
+  visible: boolean;
+  description?: string;
+  updatedAt?: string;
+};
+
+export type ApiGetLibraryQuery = {
+  page?: number;
+  limit?: number;
+};
+
+export type ApiCreateLibraryPayload = {
+  title: string;
+  thumbnailId: string;
+  visible: boolean;
+};
+
+export type ApiAddMediaPayload = {
+  fileId: string;
+  thumbnailId: string;
+};
+
 export type DocumentMedia = {
   fileId: string;
   thumbnailId: string;

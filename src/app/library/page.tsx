@@ -1,16 +1,18 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import { BookOpen, FileText } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getLibraryDocuments, LibraryDocument } from '../../modules/library/library.api';
+import { getLibraryDocuments } from '../../modules/library/library.api';
 import { getMediaFile } from '@/lib/storage.api';
+import type { ApiLibraryDocument } from '@/modules/library/types';
+import LibraryCard from '@/modules/library/components/LibraryCard';
 
 export default function LibraryPage() {
-  const [libraries, setLibraries] = useState<LibraryDocument[]>([]);
+  const [libraries, setLibraries] = useState<ApiLibraryDocument[]>([]);
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -122,44 +124,10 @@ export default function LibraryPage() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {libraries.map((library) => {
-            const imageUrl = library.thumbnailId ? imageUrls[library.thumbnailId] : null;
-
-            return (
-              <a href={`/library/${library.id}`} key={library.id} className="block">
-                <Card className="hover:shadow-lg transition-shadow group cursor-pointer h-full">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between">
-                      <Badge variant={library.visible ? "default" : "secondary"} className="text-xs">
-                        {library.visible ? "Công khai" : "Riêng tư"}
-                      </Badge>
-                    </div>
-                    <CardTitle className="text-base line-clamp-2 group-hover:text-primary transition-colors">
-                      {library.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="aspect-video bg-muted rounded-md overflow-hidden flex items-center justify-center">
-                      {imageUrl && imageUrl !== 'error' ? (
-                          <Image
-                            src={imageUrl}
-                            alt={library.title}
-                            width={300}
-                            height={200}
-                            className="w-full h-full object-cover"
-                          />
-                      ) : library.thumbnailId ? (
-                        <p className="text-xs text-muted-foreground">{imageUrl === 'error' ? 'Lỗi ảnh' : 'Đang tải...'}</p>
-                      ) : (
-                        <FileText className="h-8 w-8 text-muted-foreground" />
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              </a>
-            );
-          })}
+        <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {libraries.map((library) => (
+            <LibraryCard key={library.id} library={library as any} imageUrls={imageUrls} />
+          ))}
         </div>
       )}
     </div>
