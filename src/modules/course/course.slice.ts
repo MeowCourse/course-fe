@@ -1,0 +1,66 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { RootState } from '@/store';
+import { fetchCourses, fetchCourseById } from './course.thunks';
+import type { Course } from './types';
+
+export interface CourseState {
+  courses: Course[];
+  currentCourse: Course | null;
+  loading: boolean;
+  error: string | null;
+}
+
+const initialState: CourseState = {
+  courses: [],
+  currentCourse: null,
+  loading: false,
+  error: null,
+};
+
+const courseSlice = createSlice({
+  name: 'course',
+  initialState,
+  reducers: {
+    clearError(state) {
+      state.error = null;
+    },
+    setCurrentCourse(state, action: PayloadAction<Course | null>) {
+      state.currentCourse = action.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchCourses.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchCourses.fulfilled, (state, action) => {
+        state.loading = false;
+        state.courses = action.payload;
+      })
+      .addCase(fetchCourses.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload ?? 'Failed to fetch courses';
+      })
+      .addCase(fetchCourseById.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchCourseById.fulfilled, (state, action) => {
+        state.loading = false;
+        state.currentCourse = action.payload;
+      })
+      .addCase(fetchCourseById.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload ?? 'Failed to fetch course';
+      });
+  },
+});
+
+export const { clearError, setCurrentCourse } = courseSlice.actions;
+
+export const selectCourse = (state: RootState) => state.course;
+
+export { fetchCourses, fetchCourseById };
+
+export default courseSlice.reducer;
