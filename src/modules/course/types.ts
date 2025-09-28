@@ -34,25 +34,6 @@ export interface Media {
   mediaType: string;
 }
 
-export interface CourseFormData {
-  title: string;
-  description: string;
-  headline: string;
-  thumbnailId: string;
-  isPublic: boolean;
-  tags: string[];
-  chapters: Chapter[];
-}
-
-export interface CourseFilters {
-  search?: string;
-  isPublic?: boolean;
-  createdBy?: string;
-  tags?: string[];
-  sortBy?: 'title' | 'createdAt' | 'updatedAt' | 'enrolledCount' | 'viewCount' | 'rating';
-  sortOrder?: 'asc' | 'desc';
-}
-
 export interface CoursePagination {
   page: number;
   limit: number;
@@ -66,9 +47,6 @@ export interface CourseListResponse {
 }
 
 export interface GetCoursesQuery {
-  search?: string;
-  isPublic?: boolean;
-  createdBy?: string;
-  tags?: string[];
-  sortBy?: string;
+  page?: number;
+  limit?: number;
 }
