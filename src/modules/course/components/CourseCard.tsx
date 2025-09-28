@@ -1,31 +1,13 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Star, Clock, Users, Play, BookOpen } from "lucide-react";
+import { Star, Clock, Users, Play, BookOpen, Eye, Heart, MessageCircle } from "lucide-react";
 import { Course } from "../types";
 import Link from "next/link";
 
 interface CourseCardProps {
   course: Course;
 }
-
-const getLevelBadge = (level: string) => {
-  const variants = {
-    beginner: "secondary",
-    intermediate: "default",
-    advanced: "destructive"
-  } as const;
-  const labels = {
-    beginner: "Cơ bản",
-    intermediate: "Trung cấp",
-    advanced: "Nâng cao"
-  };
-  return (
-    <Badge variant={variants[level as keyof typeof variants]}>
-      {labels[level as keyof typeof labels]}
-    </Badge>
-  );
-};
 
 const formatDuration = (minutes: number) => {
   const hours = Math.floor(minutes / 60);
@@ -37,6 +19,9 @@ const formatDuration = (minutes: number) => {
 };
 
 export function CourseCard({ course }: CourseCardProps) {
+  const totalDuration = course.chapters.reduce((total, chapter) => total + chapter.totalDuration, 0);
+  const totalLessons = course.chapters.reduce((total, chapter) => total + chapter.mediaIds.length, 0);
+
   return (
     <Card className="group hover:shadow-lg transition-shadow duration-200">
       <div className="aspect-video relative overflow-hidden rounded-t-lg bg-muted">
@@ -44,10 +29,14 @@ export function CourseCard({ course }: CourseCardProps) {
           <Play className="h-12 w-12 text-white" />
         </div>
         <div className="absolute top-3 left-3">
-          <Badge>{course.category}</Badge>
+          <Badge variant={course.isPublic ? "default" : "secondary"}>
+            {course.isPublic ? "Công khai" : "Riêng tư"}
+          </Badge>
         </div>
         <div className="absolute top-3 right-3">
-          {getLevelBadge(course.level)}
+          <Badge variant="outline">
+            {course.chapters.length} chương
+          </Badge>
         </div>
       </div>
       <CardHeader className="pb-3">
@@ -55,19 +44,19 @@ export function CourseCard({ course }: CourseCardProps) {
           {course.title}
         </CardTitle>
         <CardDescription className="line-clamp-2">
-          {course.description}
+          {course.headline}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Instructor */}
+        {/* Creator */}
         <div className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
             <span className="text-sm font-medium">
-              {course.instructor.name.charAt(0)}
+              {course.createdBy.charAt(0).toUpperCase()}
             </span>
           </div>
           <span className="text-sm text-muted-foreground">
-            {course.instructor.name}
+            {course.createdBy}
           </span>
         </div>
 
@@ -75,15 +64,31 @@ export function CourseCard({ course }: CourseCardProps) {
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <div className="flex items-center gap-1">
             <BookOpen className="h-4 w-4" />
-            <span>{course.lessonsCount} bài</span>
+            <span>{totalLessons} bài</span>
           </div>
           <div className="flex items-center gap-1">
             <Clock className="h-4 w-4" />
-            <span>{formatDuration(course.duration)}</span>
+            <span>{formatDuration(totalDuration)}</span>
           </div>
           <div className="flex items-center gap-1">
             <Users className="h-4 w-4" />
-            <span>{course.studentsCount.toLocaleString()}</span>
+            <span>{course.enrolledCount.toLocaleString()}</span>
+          </div>
+        </div>
+
+        {/* Engagement Stats */}
+        <div className="flex items-center justify-between text-sm text-muted-foreground">
+          <div className="flex items-center gap-1">
+            <Eye className="h-4 w-4" />
+            <span>{course.viewCount.toLocaleString()}</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Heart className="h-4 w-4" />
+            <span>{course.likeCount.toLocaleString()}</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <MessageCircle className="h-4 w-4" />
+            <span>{course.commentCount.toLocaleString()}</span>
           </div>
         </div>
 
@@ -94,21 +99,15 @@ export function CourseCard({ course }: CourseCardProps) {
             <span className="font-medium">{course.rating}</span>
           </div>
           <span className="text-sm text-muted-foreground">
-            ({course.reviewsCount} đánh giá)
+            ({course.membersId.length} thành viên)
           </span>
         </div>
 
-        {/* Price */}
+        {/* Action */}
         <div className="flex items-center justify-between">
-          <div>
-            <div className="text-2xl font-bold text-primary">
-              {course.price.toLocaleString('vi-VN')}₫
-            </div>
-            {course.originalPrice && (
-              <div className="text-sm text-muted-foreground line-through">
-                {course.originalPrice.toLocaleString('vi-VN')}₫
-              </div>
-            )}
+          <div className="text-sm text-muted-foreground">
+            {course.tags.slice(0, 2).join(", ")}
+            {course.tags.length > 2 && "..."}
           </div>
           <Link href={`/courses/${course.id}`}>
             <Button className="w-full">

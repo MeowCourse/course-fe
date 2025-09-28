@@ -7,31 +7,29 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 interface CourseFiltersProps {
   searchTerm: string;
   onSearchChange: (value: string) => void;
-  filterCategory: string;
-  onCategoryChange: (value: string) => void;
-  filterLevel: string;
-  onLevelChange: (value: string) => void;
+  filterPublic: string;
+  onPublicChange: (value: string) => void;
+  filterCreatedBy: string;
+  onCreatedByChange: (value: string) => void;
   sortBy: string;
   onSortChange: (value: string) => void;
 }
-
-const categories = ["Frontend", "Backend", "Programming", "UI/UX", "Mobile", "DevOps"];
 
 const sortOptions = [
   { value: "newest", label: "Mới nhất" },
   { value: "popular", label: "Phổ biến" },
   { value: "rating", label: "Đánh giá cao" },
-  { value: "price-low", label: "Giá thấp đến cao" },
-  { value: "price-high", label: "Giá cao đến thấp" }
+  { value: "enrolled", label: "Số học viên" },
+  { value: "views", label: "Lượt xem" }
 ];
 
 export function CourseFilters({
   searchTerm,
   onSearchChange,
-  filterCategory,
-  onCategoryChange,
-  filterLevel,
-  onLevelChange,
+  filterPublic,
+  onPublicChange,
+  filterCreatedBy,
+  onCreatedByChange,
   sortBy,
   onSortChange,
 }: CourseFiltersProps) {
@@ -40,32 +38,34 @@ export function CourseFilters({
       <div className="relative">
         <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Tìm kiếm khóa học, giảng viên..."
+          placeholder="Tìm kiếm khóa học, người tạo..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
           className="pl-10"
         />
       </div>
-      <Select value={filterCategory} onValueChange={onCategoryChange}>
+      <Select value={filterPublic} onValueChange={onPublicChange}>
         <SelectTrigger>
-          <SelectValue placeholder="Danh mục" />
+          <SelectValue placeholder="Quyền riêng tư" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Tất cả danh mục</SelectItem>
-          {categories.map(category => (
-            <SelectItem key={category} value={category}>{category}</SelectItem>
-          ))}
+          <SelectItem value="all">Tất cả</SelectItem>
+          <SelectItem value="public">Công khai</SelectItem>
+          <SelectItem value="private">Riêng tư</SelectItem>
         </SelectContent>
       </Select>
-      <Select value={filterLevel} onValueChange={onLevelChange}>
+      <Select value={filterCreatedBy} onValueChange={onCreatedByChange}>
         <SelectTrigger>
-          <SelectValue placeholder="Cấp độ" />
+          <SelectValue placeholder="Người tạo" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Tất cả cấp độ</SelectItem>
-          <SelectItem value="beginner">Cơ bản</SelectItem>
-          <SelectItem value="intermediate">Trung cấp</SelectItem>
-          <SelectItem value="advanced">Nâng cao</SelectItem>
+          <SelectItem value="all">Tất cả</SelectItem>
+          <SelectItem value="user1">Nguyễn Văn A</SelectItem>
+          <SelectItem value="user2">Trần Thị B</SelectItem>
+          <SelectItem value="user3">Lê Văn C</SelectItem>
+          <SelectItem value="user4">Phạm Văn D</SelectItem>
+          <SelectItem value="user5">Hoàng Thị E</SelectItem>
+          <SelectItem value="user6">Vũ Văn F</SelectItem>
         </SelectContent>
       </Select>
       <Select value={sortBy} onValueChange={onSortChange}>

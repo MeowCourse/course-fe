@@ -2,50 +2,54 @@ export interface Course {
   id: string;
   title: string;
   description: string;
-  category: string;
-  level: 'beginner' | 'intermediate' | 'advanced';
-  price: number;
-  originalPrice?: number;
-  thumbnail: string;
-  instructor: {
-    id: string;
-    name: string;
-    avatar?: string;
-  };
-  duration: number; // in minutes
-  lessonsCount: number;
-  studentsCount: number;
-  rating: number;
-  reviewsCount: number;
-  tags: string[];
-  status: 'draft' | 'published' | 'archived';
+  headline: string;
+  thumbnailId: string;
+  createdBy: string;
   createdAt: string;
   updatedAt: string;
-  publishedAt?: string;
+  isPublic: boolean;
+  tags: string[];
+  membersId: string[];
+  enrolledCount: number;
+  viewCount: number;
+  likeCount: number;
+  commentCount: number;
+  rating: number;
+  chapters: Chapter[];
+}
+
+export interface Chapter {
+  title: string;
+  description: string;
+  mediaIds: Media[];
+  totalDuration: number;
+  order: number;
+}
+
+export interface Media {
+  title: string;
+  mediaId: string;
+  duration: number;
+  order: number;
+  mediaType: string;
 }
 
 export interface CourseFormData {
   title: string;
   description: string;
-  category: string;
-  level: 'beginner' | 'intermediate' | 'advanced';
-  price: number;
-  originalPrice?: number;
-  thumbnail: string;
-  instructorId: string;
-  duration: number;
-  lessonsCount: number;
+  headline: string;
+  thumbnailId: string;
+  isPublic: boolean;
   tags: string[];
-  status: 'draft' | 'published' | 'archived';
+  chapters: Chapter[];
 }
 
 export interface CourseFilters {
   search?: string;
-  category?: string;
-  level?: string;
-  status?: string;
-  instructor?: string;
-  sortBy?: 'title' | 'createdAt' | 'price' | 'studentsCount' | 'rating';
+  isPublic?: boolean;
+  createdBy?: string;
+  tags?: string[];
+  sortBy?: 'title' | 'createdAt' | 'updatedAt' | 'enrolledCount' | 'viewCount' | 'rating';
   sortOrder?: 'asc' | 'desc';
 }
 
@@ -63,7 +67,8 @@ export interface CourseListResponse {
 
 export interface GetCoursesQuery {
   search?: string;
-  category?: string;
-  level?: string;
+  isPublic?: boolean;
+  createdBy?: string;
+  tags?: string[];
   sortBy?: string;
 }

@@ -13,8 +13,8 @@ export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterCategory, setFilterCategory] = useState<string>("all");
-  const [filterLevel, setFilterLevel] = useState<string>("all");
+  const [filterPublic, setFilterPublic] = useState<string>("all");
+  const [filterCreatedBy, setFilterCreatedBy] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("newest");
 
   useEffect(() => {
@@ -36,21 +36,24 @@ export default function CoursesPage() {
     .filter(course => {
       const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            course.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           course.instructor.name.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = filterCategory === "all" || course.category === filterCategory;
-      const matchesLevel = filterLevel === "all" || course.level === filterLevel;
-      return matchesSearch && matchesCategory && matchesLevel;
+                           course.headline.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           course.createdBy.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesPublic = filterPublic === "all" ||
+                           (filterPublic === "public" && course.isPublic) ||
+                           (filterPublic === "private" && !course.isPublic);
+      const matchesCreatedBy = filterCreatedBy === "all" || course.createdBy === filterCreatedBy;
+      return matchesSearch && matchesPublic && matchesCreatedBy;
     })
     .sort((a, b) => {
       switch (sortBy) {
         case "popular":
-          return b.studentsCount - a.studentsCount;
+          return b.enrolledCount - a.enrolledCount;
         case "rating":
           return b.rating - a.rating;
-        case "price-low":
-          return a.price - b.price;
-        case "price-high":
-          return b.price - a.price;
+        case "enrolled":
+          return b.enrolledCount - a.enrolledCount;
+        case "views":
+          return b.viewCount - a.viewCount;
         case "newest":
         default:
           return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -81,10 +84,10 @@ export default function CoursesPage() {
           <CourseFilters
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
-            filterCategory={filterCategory}
-            onCategoryChange={setFilterCategory}
-            filterLevel={filterLevel}
-            onLevelChange={setFilterLevel}
+            filterPublic={filterPublic}
+            onPublicChange={setFilterPublic}
+            filterCreatedBy={filterCreatedBy}
+            onCreatedByChange={setFilterCreatedBy}
             sortBy={sortBy}
             onSortChange={setSortBy}
           />
@@ -119,8 +122,8 @@ export default function CoursesPage() {
             variant="outline"
             onClick={() => {
               setSearchTerm("");
-              setFilterCategory("all");
-              setFilterLevel("all");
+              setFilterPublic("all");
+              setFilterCreatedBy("all");
             }}
           >
             Xóa bộ lọc
