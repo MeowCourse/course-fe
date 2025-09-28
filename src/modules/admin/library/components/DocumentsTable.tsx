@@ -13,8 +13,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { FileText, Eye, Download } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { getMediaFile } from '@/lib/storage.api';
+import { useImageLoader } from '@/hooks/useImageLoader';
 
 interface DocumentsTableProps {
   documents: FileMetadata[];
@@ -22,41 +23,8 @@ interface DocumentsTableProps {
 }
 
 export function DocumentsTable({ documents }: DocumentsTableProps) {
-  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
-
-  // Fetch images for documents with thumbnailId
-  useEffect(() => {
-    const fetchImages = async () => {
-      const newImageUrls: Record<string, string> = {};
-      
-      for (const doc of documents) {
-        if (doc.thumbnailId && !imageUrls[doc.thumbnailId]) {
-          try {
-            const blob = await getMediaFile(doc.thumbnailId, 'image');
-            const url = URL.createObjectURL(blob);
-            newImageUrls[doc.thumbnailId] = url;
-          } catch (error) {
-            console.error('Error fetching image:', error);
-          }
-        }
-      }
-      
-      if (Object.keys(newImageUrls).length > 0) {
-        setImageUrls(prev => ({ ...prev, ...newImageUrls }));
-      }
-    };
-
-    fetchImages();
-
-    // Cleanup function to revoke object URLs
-    return () => {
-      Object.values(imageUrls).forEach(url => {
-        if (url.startsWith('blob:')) {
-          URL.revokeObjectURL(url);
-        }
-      });
-    };
-  }, [documents, imageUrls]);
+  const thumbnailIds = documents.map(doc => doc.thumbnailId).filter(Boolean) as string[];
+  const imageUrls = useImageLoader(thumbnailIds);
 
   const handleViewPDF = async (fileId: string) => {
     try {

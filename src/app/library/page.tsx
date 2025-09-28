@@ -10,12 +10,17 @@ import { getLibraryDocuments } from '../../modules/library/library.api';
 import { getMediaFile } from '@/lib/storage.api';
 import type { ApiLibraryDocument } from '@/modules/library/types';
 import LibraryCard from '@/modules/library/components/LibraryCard';
+import { isAdmin } from '@/lib/auth-utils';
+import { LibraryCreateDialog } from '@/modules/admin/library/components/LibraryCreateDialog';
+import { useImageLoader } from '@/hooks/useImageLoader';
 
 export default function LibraryPage() {
   const [libraries, setLibraries] = useState<ApiLibraryDocument[]>([]);
-  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const thumbnailIds = libraries.map(lib => lib.thumbnailId).filter(Boolean) as string[];
+  const imageUrls = useImageLoader(thumbnailIds);
 
   const fetchLibraries = useCallback(async () => {
     try {
@@ -34,43 +39,6 @@ export default function LibraryPage() {
   useEffect(() => {
     fetchLibraries();
   }, [fetchLibraries]);
-
-  useEffect(() => {
-    const fetchImages = async () => {
-      const newImageUrls: Record<string, string> = {};
-      
-      for (const doc of libraries) {
-        if (doc.thumbnailId && !imageUrls[doc.thumbnailId]) {
-          try {
-            const blob = await getMediaFile(doc.thumbnailId, 'image');
-            const url = URL.createObjectURL(blob);
-            newImageUrls[doc.thumbnailId] = url;
-          } catch (error) {
-            console.error('Error fetching image:', error);
-            // Đánh dấu là lỗi để không thử tải lại
-            newImageUrls[doc.thumbnailId] = 'error';
-          }
-        }
-      }
-      
-      if (Object.keys(newImageUrls).length > 0) {
-        setImageUrls(prev => ({ ...prev, ...newImageUrls }));
-      }
-    };
-
-    if (libraries.length > 0) {
-      fetchImages();
-    }
-
-    // Hàm dọn dẹp để thu hồi các object URL
-    return () => {
-      Object.values(imageUrls).forEach(url => {
-        if (url.startsWith('blob:')) {
-          URL.revokeObjectURL(url);
-        }
-      });
-    };
-  }, [libraries, imageUrls]);
 
   if (loading) {
     return (
@@ -112,6 +80,9 @@ export default function LibraryPage() {
               Chọn một thư viện để xem các tài liệu bên trong.
             </p>
           </div>
+          {isAdmin() && (
+            <LibraryCreateDialog onSuccess={fetchLibraries} />
+          )}
         </div>
       </div>
 

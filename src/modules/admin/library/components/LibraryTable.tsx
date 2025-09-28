@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { LibraryEntry } from '../library.api';
-import { LibraryActionButtons } from './LibraryActionButtons';
+import { LibraryEntry } from "../library.api";
+import { LibraryActionButtons } from "./LibraryActionButtons";
 import {
   Table,
   TableBody,
@@ -9,14 +9,11 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from "@/components/ui/table";
 
-import { formatDistanceToNow } from 'date-fns';
-import { vi } from 'date-fns/locale';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { getMediaFile } from '@/lib/storage.api';
-import { useState, useEffect } from 'react';
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useImageLoader } from "@/hooks/useImageLoader";
 
 interface LibraryTableProps {
   entries: LibraryEntry[];
@@ -25,51 +22,12 @@ interface LibraryTableProps {
 
 export function LibraryTable({ entries, onUpdate }: LibraryTableProps) {
   const router = useRouter();
-  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
-
-  const formatDate = (dateString: string) => {
-    try {
-      return formatDistanceToNow(new Date(dateString), {
-        addSuffix: true,
-        locale: vi,
-      });
-    } catch {
-      return 'Không xác định';
-    }
-  };
+  const thumbnailIds = entries.map(entry => entry.thumbnailId).filter(Boolean) as string[];
+  const imageUrls = useImageLoader(thumbnailIds);
 
   const handleRowClick = (libraryId: string) => {
     router.push(`/admin/library/${libraryId}/documents`);
   };
-
-  // Fetch images for entries with thumbnailId
-useEffect(() => {
-    const loadImage = async (entry: LibraryEntry) => {
-      if (entry.thumbnailId && !imageUrls[entry.thumbnailId]) {
-        try {
-          const blob = await getMediaFile(entry.thumbnailId, 'image'); // ← Gọi đúng hàm
-          console.log('blob', blob);
-          const url = URL.createObjectURL(blob);
-          setImageUrls(prev => ({
-            ...prev,
-            [entry.thumbnailId]: url,
-          }));
-        } catch (error) {
-          console.error(`Failed to load image for ${entry.id}:`, error);
-        }
-      }
-    };
-
-    entries.forEach(loadImage);
-
-    return () => {
-      Object.values(imageUrls).forEach(url => {
-        if (url.startsWith('blob:')) {
-          URL.revokeObjectURL(url);
-        }
-      });
-    };
-  }, [entries, imageUrls]);
 
   if (entries.length === 0) {
     return (
@@ -85,14 +43,13 @@ useEffect(() => {
           <TableRow>
             <TableHead>Thumbnail</TableHead>
             <TableHead>Tiêu đề</TableHead>
-            <TableHead>Ngày tạo</TableHead>
             <TableHead className="text-right">Thao tác</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {entries.map((entry) => (
-            <TableRow 
-              key={entry.id} 
+            <TableRow
+              key={entry.id}
               className="cursor-pointer hover:bg-gray-50"
               onClick={() => handleRowClick(entry.id)}
             >
@@ -119,9 +76,6 @@ useEffect(() => {
                 <div className="max-w-[200px] truncate" title={entry.title}>
                   {entry.title}
                 </div>
-              </TableCell>
-              <TableCell className="text-sm text-gray-500">
-                {formatDate(entry.createdAt)}
               </TableCell>
               <TableCell onClick={(e) => e.stopPropagation()}>
                 <LibraryActionButtons

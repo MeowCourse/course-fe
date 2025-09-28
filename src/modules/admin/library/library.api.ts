@@ -5,8 +5,6 @@ export interface LibraryEntry {
   title: string;
   thumbnailId: string;
   visible: boolean;
-  createdAt: string;
-  updatedAt: string;
 }
 export interface CreateLibraryRequest {
   title: string;
