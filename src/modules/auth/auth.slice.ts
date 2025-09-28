@@ -1,7 +1,8 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '@/store';
-import { signIn, type SignInDto, type SignInResponse, type UserDto } from './auth.api';
+import {type SignInDto, type SignInResponse, type UserDto } from '@/modules/auth/auth.types';
 import type { AxiosError } from 'axios';
+import { signIn } from './auth.api';
 
 export interface AuthState {
   user: UserDto | null;

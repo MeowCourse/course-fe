@@ -9,7 +9,7 @@ export const UserDtoSchema = z.object({
   id: z.string(),
   email: z.string().email(),
   username: z.string(),
-  role: z.string(),
+  role: z.enum(['admin', 'user']),
   firstName: z.string(),
   lastName: z.string(),
 });

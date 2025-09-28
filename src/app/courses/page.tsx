@@ -1,36 +1,26 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Search } from "lucide-react";
-import { Course } from "@/modules/course/types";
-import { getCourses } from "@/modules/course/courses.api";
-import type { GetCoursesQuery } from "@/modules/course/types";
+import { fetchCourses } from "@/modules/course/course.thunks";
+import { selectCourse } from "@/modules/course/course.slice";
+import type { AppDispatch } from "@/store";
 import { CourseFilters, CourseCard } from "@/modules/course/components";
 
 export default function CoursesPage() {
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch<AppDispatch>();
+  const { courses, loading, error } = useSelector(selectCourse);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterPublic, setFilterPublic] = useState<string>("all");
   const [filterCreatedBy, setFilterCreatedBy] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("newest");
 
   useEffect(() => {
-    const loadCourses = async () => {
-      try {
-        const data = await getCourses();
-        setCourses(data);
-      } catch (error) {
-        console.error('Failed to load courses:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadCourses();
-  }, []);
+    dispatch(fetchCourses({}));
+  }, [dispatch]);
 
   const filteredAndSortedCourses = courses
     .filter(course => {

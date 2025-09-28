@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppSelector } from "@/store/hooks";
 import { selectAuth } from "@/modules/auth/auth.slice";
+import { isAdmin } from "@/lib/auth-utils";
+import type { UserDto } from "@/modules/auth/auth.types";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -22,17 +24,17 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
     // Ưu tiên đọc từ store, fallback localStorage
     const lsToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
     const lsUserStr = typeof window !== "undefined" ? localStorage.getItem("user") : null;
-    let lsUser: { role?: string } | null = null;
+    let lsUser: UserDto | null = null;
     if (lsUserStr) {
       try {
-        lsUser = JSON.parse(lsUserStr);
+        lsUser = JSON.parse(lsUserStr) as UserDto;
       } catch {
         lsUser = null;
       }
     }
 
     const effectiveToken = token || lsToken;
-    const effectiveRole = user?.role || lsUser?.role;
+    const effectiveUser = user || lsUser;
 
     if (!effectiveToken) {
       const search = new URLSearchParams({ returnTo: pathname }).toString();
@@ -40,7 +42,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    if (effectiveRole !== "admin") {
+    if (!isAdmin(effectiveUser)) {
       router.replace("/");
       return;
     }
