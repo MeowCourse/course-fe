@@ -1,21 +1,28 @@
-export interface SignInDto {
-  email: string;
-  password: string;
-}
+import { z } from 'zod';
 
-export interface UserDto {
-  id: string;
-  email: string;
-  username: string;
-  role: string;
-  firstName: string;
-  lastName: string;
-}
+export const SignInDtoSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
+});
 
-export interface SignInResponse {
-  message: string;
-  data: {
-    accessToken: string;
-    user: UserDto;
-  };
-}
+export const UserDtoSchema = z.object({
+  id: z.string(),
+  email: z.string().email(),
+  username: z.string(),
+  role: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+});
+
+export const SignInResponseSchema = z.object({
+  message: z.string(),
+  data: z.object({
+    accessToken: z.string(),
+    user: UserDtoSchema,
+  }),
+});
+
+// Type inference from schemas
+export type SignInDto = z.infer<typeof SignInDtoSchema>;
+export type UserDto = z.infer<typeof UserDtoSchema>;
+export type SignInResponse = z.infer<typeof SignInResponseSchema>;

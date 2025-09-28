@@ -1,52 +1,62 @@
-export interface Course {
-  id: string;
-  title: string;
-  description: string;
-  headline: string;
-  thumbnailId: string;
-  createdBy: string;
-  createdAt: string;
-  updatedAt: string;
-  isPublic: boolean;
-  tags: string[];
-  membersId: string[];
-  enrolledCount: number;
-  viewCount: number;
-  likeCount: number;
-  commentCount: number;
-  rating: number;
-  chapters: Chapter[];
-}
+import { z } from 'zod';
 
-export interface Chapter {
-  title: string;
-  description: string;
-  mediaIds: Media[];
-  totalDuration: number;
-  order: number;
-}
+export const MediaSchema = z.object({
+  title: z.string(),
+  mediaId: z.string(),
+  duration: z.number(),
+  order: z.number(),
+  mediaType: z.string(),
+});
 
-export interface Media {
-  title: string;
-  mediaId: string;
-  duration: number;
-  order: number;
-  mediaType: string;
-}
+export const ChapterSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  mediaIds: z.array(MediaSchema),
+  totalDuration: z.number(),
+  order: z.number(),
+});
 
-export interface CoursePagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
+export const CourseSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  headline: z.string(),
+  thumbnailId: z.string(),
+  createdBy: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  isPublic: z.boolean(),
+  tags: z.array(z.string()),
+  membersId: z.array(z.string()),
+  enrolledCount: z.number(),
+  viewCount: z.number(),
+  likeCount: z.number(),
+  commentCount: z.number(),
+  rating: z.number(),
+  chapters: z.array(ChapterSchema),
+});
 
-export interface CourseListResponse {
-  courses: Course[];
-  pagination: CoursePagination;
-}
+export const CoursePaginationSchema = z.object({
+  page: z.number(),
+  limit: z.number(),
+  total: z.number(),
+  totalPages: z.number(),
+});
 
-export interface GetCoursesQuery {
-  page?: number;
-  limit?: number;
-}
+export const CourseListResponseSchema = z.object({
+  courses: z.array(CourseSchema),
+  pagination: CoursePaginationSchema,
+});
+
+export const GetCoursesQuerySchema = z.object({
+  page: z.number().optional(),
+  limit: z.number().optional(),
+});
+
+// Type inference from schemas
+export type Course = z.infer<typeof CourseSchema>;
+export type Chapter = z.infer<typeof ChapterSchema>;
+export type Media = z.infer<typeof MediaSchema>;
+export type CoursePagination = z.infer<typeof CoursePaginationSchema>;
+export type CourseListResponse = z.infer<typeof CourseListResponseSchema>;
+export type GetCoursesQuery = z.infer<typeof GetCoursesQuerySchema>;
