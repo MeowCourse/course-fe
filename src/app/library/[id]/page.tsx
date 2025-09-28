@@ -7,13 +7,17 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, FileText } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getLibraryDocumentById, LibraryDetail  } from '../../../modules/library/library.api';
+import { getLibraryDocumentById } from '../../../modules/library/library.api';
+import type { ApiLibraryDetail } from '../../../modules/library/types';
 import { getMediaFile } from '@/lib/storage.api';
+import { isAdmin } from '@/lib/auth-utils';
+import { AddDocumentDialog } from '@/modules/admin/library/components/AddDocumentDialog';
+import type { FileMetadata } from '@/modules/library/types';
 
 
 export default function LibraryDetailPage() {
   const [id, setId] = useState<string | null>(null);
-  const [library, setLibrary] = useState<LibraryDetail | null>(null);
+  const [library, setLibrary] = useState<ApiLibraryDetail | null>(null);
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -128,15 +132,24 @@ export default function LibraryDetailPage() {
               </Link>
             </Button>
         </div>
-        <h1 className="text-3xl font-bold mb-2">{library.title}</h1>
-         <Badge variant={library.visible ? "default" : "secondary"} className="text-xs">
-            {library.visible ? "Công khai" : "Riêng tư"}
-        </Badge>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">{library.title}</h1>
+            <Badge variant={library.visible ? "default" : "secondary"} className="text-xs">
+              {library.visible ? "Công khai" : "Riêng tư"}
+            </Badge>
+          </div>
+          {isAdmin() && (
+            <AddDocumentDialog 
+              libraryId={library.id} 
+              onSuccess={fetchLibraryData}
+            />
+          )}
+        </div>
       </div>
 
-      {/* Grid of documents */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {library.filesMetadata.map((file, index) => {
+        {library.filesMetadata.map((file: FileMetadata, index: number) => {
           const imageUrl = file.thumbnailId ? imageUrls[file.thumbnailId] : null;
 
           return (

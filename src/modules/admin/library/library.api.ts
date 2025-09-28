@@ -1,26 +1,10 @@
 import { axiosInstance } from '@/lib/axios';
-
-export interface LibraryEntry {
-  id: string;
-  title: string;
-  thumbnailId: string;
-  visible: boolean;
-}
-export interface CreateLibraryRequest {
-  title: string;
-  thumbnailId: string;
-  visible: boolean;
-}
-
-export interface AddMediaRequest {
-  fileId: string;
-  thumbnailId: string;
-  id: string;
-}
-export interface UploadMediaRequest {
-  file: File;
-  id: string;
-}
+import type {
+  LibraryEntry,
+  CreateLibraryRequest,
+  AddMediaRequest,
+  UploadMediaRequest,
+} from './library.types';
 
 // Get all library entries
 export const getLibraryEntries = async (): Promise<LibraryEntry[]> => {

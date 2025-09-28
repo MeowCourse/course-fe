@@ -9,9 +9,9 @@ import {
   LibraryTable
 } from "@/modules/admin/library/components";
 import { 
-  getLibraryEntries, 
-  type LibraryEntry 
+  getLibraryEntries
 } from "@/modules/admin/library/library.api";
+import type { LibraryEntry } from "@/modules/admin/library/library.types";
 import { toast } from "sonner";
 
 export default function LibraryPage() {

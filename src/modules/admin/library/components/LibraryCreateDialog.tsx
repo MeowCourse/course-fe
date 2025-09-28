@@ -24,7 +24,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { createLibraryEntry, CreateLibraryRequest } from '../library.api';
+import { createLibraryEntry } from '../library.api';
+import type { CreateLibraryRequest } from '../library.types';
 import { uploadFile } from '@/lib/storage.api';
 import { toast } from 'sonner';
 

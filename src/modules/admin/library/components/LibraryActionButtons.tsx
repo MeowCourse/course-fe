@@ -11,7 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { deleteLibraryEntry, LibraryEntry } from '../library.api';
+import { deleteLibraryEntry } from '../library.api';
+import type { LibraryEntry } from '../library.types';
 import { toast } from 'sonner';
 
 interface LibraryActionButtonsProps {

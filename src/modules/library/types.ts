@@ -36,6 +36,14 @@ export type ApiFileMetadata = {
   thumbnailId: string | null;
 };
 
+export type FileMetadata = {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  thumbnailId: string;
+};
+
 export type ApiLibraryDocument = {
   id: string;
   title: string;
@@ -48,7 +56,7 @@ export type ApiLibraryDocument = {
 export type ApiLibraryDetail = {
   id: string;
   title: string;
-  filesMetadata: ApiFileMetadata[];
+  filesMetadata: FileMetadata[];
   thumbnailId: string | null;
   visible: boolean;
   description?: string;

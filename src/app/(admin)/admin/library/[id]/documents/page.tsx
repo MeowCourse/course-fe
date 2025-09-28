@@ -2,7 +2,8 @@
 
 import { useParams } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
-import { getLibraryDocumentById, LibraryDetail } from '@/modules/library/library.api';
+import { getLibraryDocumentById } from '@/modules/library/library.api';
+import type { ApiLibraryDetail } from '@/modules/library/types';
 import { DocumentsTable } from '@/modules/admin/library/components/DocumentsTable';
 import { AddDocumentDialog } from '@/modules/admin/library/components/AddDocumentDialog';
 import { toast } from 'sonner';
@@ -10,7 +11,7 @@ import { toast } from 'sonner';
 export default function LibraryDocumentsPage() {
   const params = useParams();
   const libraryId = params.id as string;
-  const [library, setLibrary] = useState<LibraryDetail | null>(null);
+  const [library, setLibrary] = useState<ApiLibraryDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
   const loadLibrary = useCallback(async () => {

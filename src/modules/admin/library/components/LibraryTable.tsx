@@ -1,6 +1,6 @@
 "use client";
 
-import { LibraryEntry } from "../library.api";
+import type { LibraryEntry } from "../library.types";
 import { LibraryActionButtons } from "./LibraryActionButtons";
 import {
   Table,
