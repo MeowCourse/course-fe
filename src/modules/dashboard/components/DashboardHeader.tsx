@@ -57,16 +57,16 @@ export function DashboardHeader() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => dispatch(openSettings())}>
-                <Settings className="mr-2 size-4" />
-                <span>Settings</span>
+              <Settings className="mr-2 size-4" />
+              <span>Cài đặt</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => {
-                localStorage.removeItem('accessToken');
-                window.location.href = '/auth/login';
+              localStorage.removeItem('accessToken');
+              window.location.href = '/auth/login';
               }}>
-                <LogOut className="mr-2 size-4" />
-                <span>Log out</span>
+              <LogOut className="mr-2 size-4" />
+              <span>Đăng xuất</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

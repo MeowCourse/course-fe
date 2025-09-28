@@ -27,3 +27,9 @@ export const signIn = async (payload: SignInDto) => {
   console.log('res.data.data', res.data.data);
   return res.data.data;
 };
+
+export const refreshToken = async () => {
+  const res = await axiosInstance.post<SignInResponse>('/auth/refresh-token');
+  console.log('refresh token res.data.data', res.data.data);
+  return res.data.data;
+};
