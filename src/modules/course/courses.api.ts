@@ -1,6 +1,6 @@
 import { axiosInstance } from '@/lib/axios';
 import mockCourses from './mock';
-import type { Course } from '@/lib/types';
+import type { Course } from './types';
 import type { GetCoursesQuery } from './types';
 
 export async function getCourses(params: GetCoursesQuery = {}): Promise<Course[]> {

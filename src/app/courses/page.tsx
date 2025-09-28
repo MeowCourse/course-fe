@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Search } from "lucide-react";
-import { Course } from "@/lib/types";
+import { Course } from "@/modules/course/types";
 import { getCourses } from "@/modules/course/courses.api";
 import type { GetCoursesQuery } from "@/modules/course/types";
 import { CourseFilters, CourseCard } from "@/modules/course/components";

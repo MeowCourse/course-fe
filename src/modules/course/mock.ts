@@ -1,4 +1,4 @@
-import { Course } from "@/lib/types";
+import { Course } from "./types";
 
 const mockCourses: Course[] = [
   {

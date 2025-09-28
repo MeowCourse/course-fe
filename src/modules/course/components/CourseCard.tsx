@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Star, Clock, Users, Play, BookOpen } from "lucide-react";
-import { Course } from "@/lib/types";
+import { Course } from "../types";
 import Link from "next/link";
 
 interface CourseCardProps {
