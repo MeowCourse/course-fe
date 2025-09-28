@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CourseTable, CourseFilters, CourseForm, type CourseFormData } from "@/modules/admin/course/components";
-import { Course } from "@/modules/admin/types/course";
+import { Course } from "@/lib/types";
 
 // Mock data
 const mockCourses: Course[] = [

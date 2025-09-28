@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, BookOpen, ListChecks, FileText, User, Settings, BarChart3 } from "lucide-react";
 
 const links = [
+  { href: "/courses", label: "Khóa học", icon: BookOpen },
   { href: "/library", label: "Thư viện tài liệu", icon: FileText },
 ];
 
