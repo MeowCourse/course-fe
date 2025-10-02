@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
-import * as pdfjsLib from 'pdfjs-dist';
+import React, { useEffect, useState } from 'react';
+import { Document, Page, pdfjs } from 'react-pdf';
 
 // Cấu hình worker PDF.js
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
 interface PDFViewerProps {
   pdfBlob: Blob;
@@ -15,13 +15,11 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   width = 800,
   height = 600
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const renderTaskRef = useRef<pdfjsLib.RenderTask | null>(null);
+  const [numPages, setNumPages] = useState<number | null>(null);
+  const [pageNumber, setPageNumber] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(0);
-  const [pdfDoc, setPdfDoc] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
 
   // Load PDF document
   useEffect(() => {
@@ -30,17 +28,13 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
         setLoading(true);
         setError(null);
 
-        const arrayBuffer = await pdfBlob.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-        setPdfDoc(pdf);
-        setTotalPages(pdf.numPages);
-        setCurrentPage(1);
-        renderTaskRef.current = null;
+        // Create object URL from blob for react-pdf
+        const url = URL.createObjectURL(pdfBlob);
+        setPdfUrl(url);
+        setLoading(false); // Set loading false ngay sau khi tạo URL
       } catch (err) {
         console.error('Error loading PDF:', err);
         setError('Không thể tải PDF. Vui lòng thử lại.');
-      } finally {
         setLoading(false);
       }
     };
@@ -48,61 +42,30 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
     if (pdfBlob) {
       loadPDF();
     }
+
+    // Cleanup object URL on unmount
+    return () => {
+      if (pdfUrl) {
+        URL.revokeObjectURL(pdfUrl);
+      }
+    };
   }, [pdfBlob]);
 
-  // Render current page
-  useEffect(() => {
-    const renderPage = async () => {
-      if (!pdfDoc || !canvasRef.current) return;
+  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
+    setNumPages(numPages);
+    setLoading(false);
+    setError(null);
+  };
 
-      try {
-        // Cancel any ongoing render task
-        if (renderTaskRef.current) {
-          renderTaskRef.current.cancel();
-        }
-
-        const page = await pdfDoc.getPage(currentPage);
-        const canvas = canvasRef.current;
-        const context = canvas.getContext('2d');
-
-        if (!context) return;
-
-        const viewport = page.getViewport({ scale: 1.5 });
-        canvas.height = viewport.height;
-        canvas.width = viewport.width;
-
-        const renderContext = {
-          canvasContext: context,
-          viewport: viewport,
-        };
-
-        const renderTask = page.render(renderContext);
-        renderTaskRef.current = renderTask;
-
-        await renderTask.promise;
-      } catch (err) {
-        // Ignore cancelled render errors
-        if (err instanceof Error && err.name !== 'RenderingCancelledException') {
-          console.error('Error rendering page:', err);
-          setError('Không thể hiển thị trang PDF.');
-        }
-      }
-    };
-
-    renderPage();
-
-    // Cleanup function to cancel render on unmount or dependency change
-    return () => {
-      if (renderTaskRef.current) {
-        renderTaskRef.current.cancel();
-        renderTaskRef.current = null;
-      }
-    };
-  }, [pdfDoc, currentPage]);
+  const onDocumentLoadError = (error: Error) => {
+    console.error('Error loading PDF:', error);
+    setError('Không thể tải PDF. Vui lòng thử lại.');
+    setLoading(false);
+  };
 
   const goToPage = (pageNumber: number) => {
-    if (pageNumber >= 1 && pageNumber <= totalPages) {
-      setCurrentPage(pageNumber);
+    if (pageNumber >= 1 && numPages && pageNumber <= numPages) {
+      setPageNumber(pageNumber);
     }
   };
 
@@ -133,18 +96,18 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <button
-            onClick={() => goToPage(currentPage - 1)}
-            disabled={currentPage <= 1}
+            onClick={() => goToPage(pageNumber - 1)}
+            disabled={pageNumber <= 1}
             className="px-3 py-1 bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed rounded"
           >
             ‹ Trước
           </button>
           <span className="text-sm">
-            Trang {currentPage} / {totalPages}
+            Trang {pageNumber} / {numPages}
           </span>
           <button
-            onClick={() => goToPage(currentPage + 1)}
-            disabled={currentPage >= totalPages}
+            onClick={() => goToPage(pageNumber + 1)}
+            disabled={!numPages || pageNumber >= numPages}
             className="px-3 py-1 bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed rounded"
           >
             Sau ›
@@ -153,11 +116,22 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
       </div>
 
       <div className="border rounded overflow-auto" style={{ height: height - 60 }}>
-        <canvas
-          ref={canvasRef}
-          className="max-w-full h-auto"
-          style={{ display: 'block', margin: '0 auto' }}
-        />
+        {pdfUrl && (
+          <Document
+            file={pdfUrl}
+            onLoadSuccess={onDocumentLoadSuccess}
+            onLoadError={onDocumentLoadError}
+            loading=""
+            error=""
+          >
+            <Page
+              pageNumber={pageNumber}
+              scale={1.5}
+              renderTextLayer={false}
+              renderAnnotationLayer={false}
+            />
+          </Document>
+        )}
       </div>
     </div>
   );
