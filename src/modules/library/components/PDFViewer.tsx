@@ -1,20 +1,21 @@
-import React, { useEffect, useState } from 'react';
-import { Document, Page, pdfjs } from 'react-pdf';
+import React, { useEffect, useRef, useState } from "react";
+import { Document, Page, pdfjs } from "react-pdf";
+import { Button } from "@/components/ui/button";
 
-pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
 interface PDFViewerProps {
   pdfBlob: Blob;
 }
 
-const PDFViewer: React.FC<PDFViewerProps> = ({
-  pdfBlob
-}) => {
+const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob }) => {
   const [numPages, setNumPages] = useState<number | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [scale, setScale] = useState(1);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const loadPDF = async () => {
@@ -26,8 +27,8 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
         setPdfUrl(url);
         setLoading(false);
       } catch (err) {
-        console.error('Error loading PDF:', err);
-        setError('Không thể tải PDF. Vui lòng thử lại.');
+        console.error("Error loading PDF:", err);
+        setError("Không thể tải PDF. Vui lòng thử lại.");
         setLoading(false);
       }
     };
@@ -43,6 +44,25 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
     };
   }, [pdfBlob]);
 
+  // Fix sau
+  useEffect(() => {
+    console.log("Calculating scale based on container width");
+    const calculateScale = () => {
+      if (containerRef.current) {
+        const containerWidth = containerRef.current.offsetWidth;
+        // Base scale calculation: aim for 800px width PDF to fit container
+        const baseScale = Math.min(containerWidth / 800, 1.5);
+        setScale(Math.max(baseScale, 0.5)); // Minimum scale of 0.5
+        console.log("Container width:", containerWidth, "Scale set to:", baseScale);
+      }
+    };
+
+    calculateScale();
+    window.addEventListener('resize', calculateScale);
+    
+    return () => window.removeEventListener('resize', calculateScale);
+  }, []);
+
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     setNumPages(numPages);
     setLoading(false);
@@ -50,8 +70,8 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   };
 
   const onDocumentLoadError = (error: Error) => {
-    console.error('Error loading PDF:', error);
-    setError('Không thể tải PDF. Vui lòng thử lại.');
+    console.error("Error loading PDF:", error);
+    setError("Không thể tải PDF. Vui lòng thử lại.");
     setLoading(false);
   };
 
@@ -85,29 +105,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
 
   return (
     <div className="pdf-viewer w-full h-full flex flex-col">
-      <div className="mb-4 flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center space-x-2">
-          <button
-            onClick={() => goToPage(pageNumber - 1)}
-            disabled={pageNumber <= 1}
-            className="px-3 py-1 bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed rounded"
-          >
-            ‹ Trước
-          </button>
-          <span className="text-sm">
-            Trang {pageNumber} / {numPages}
-          </span>
-          <button
-            onClick={() => goToPage(pageNumber + 1)}
-            disabled={!numPages || pageNumber >= numPages}
-            className="px-3 py-1 bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed rounded"
-          >
-            Sau ›
-          </button>
-        </div>
-      </div>
-
-      <div className="border rounded overflow-auto flex-1">
+      <div className="border rounded overflow-auto flex-1 flex justify-center" ref={containerRef}>
         {pdfUrl && (
           <Document
             file={pdfUrl}
@@ -115,13 +113,18 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
             onLoadError={onDocumentLoadError}
             loading=""
             error=""
+            className="h-full flex flex-col items-center space-y-4 p-4"
           >
-            <Page
-              pageNumber={pageNumber}
-              scale={1.5}
-              renderTextLayer={false}
-              renderAnnotationLayer={false}
-            />
+            {Array.from({ length: numPages || 0 }, (_, index) => (
+              <Page
+                key={`page_${index + 1}`}
+                pageNumber={index + 1}
+                scale={scale}
+                renderTextLayer={false}
+                renderAnnotationLayer={false}
+                className="shadow-lg border rounded"
+              />
+            ))}
           </Document>
         )}
       </div>

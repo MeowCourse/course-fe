@@ -3,6 +3,12 @@
     overflow: auto;
     display: flex;
     flex-direction: column;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+}
+
+.container::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, and Opera */
 }
 
 .pdfContainer {
@@ -12,4 +18,10 @@
     align-items: flex-start;
     overflow: auto;
     min-height: 0;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+}
+
+.pdfContainer::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, and Opera */
 }
