@@ -1,0 +1,15 @@
+.container {
+    height: calc(100vh - 64px);
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.pdfContainer {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: auto;
+    min-height: 0;
+}

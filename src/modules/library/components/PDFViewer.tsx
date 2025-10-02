@@ -1,19 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
 
-// Cấu hình worker PDF.js
 pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
 interface PDFViewerProps {
   pdfBlob: Blob;
-  width?: number;
-  height?: number;
 }
 
 const PDFViewer: React.FC<PDFViewerProps> = ({
-  pdfBlob,
-  width = 800,
-  height = 600
+  pdfBlob
 }) => {
   const [numPages, setNumPages] = useState<number | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
@@ -21,17 +16,15 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
 
-  // Load PDF document
   useEffect(() => {
     const loadPDF = async () => {
       try {
         setLoading(true);
         setError(null);
 
-        // Create object URL from blob for react-pdf
         const url = URL.createObjectURL(pdfBlob);
         setPdfUrl(url);
-        setLoading(false); // Set loading false ngay sau khi tạo URL
+        setLoading(false);
       } catch (err) {
         console.error('Error loading PDF:', err);
         setError('Không thể tải PDF. Vui lòng thử lại.');
@@ -43,7 +36,6 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
       loadPDF();
     }
 
-    // Cleanup object URL on unmount
     return () => {
       if (pdfUrl) {
         URL.revokeObjectURL(pdfUrl);
@@ -71,7 +63,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center" style={{ width, height }}>
+      <div className="flex items-center justify-center w-full h-full">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
           <p className="text-muted-foreground">Đang tải PDF...</p>
@@ -82,7 +74,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
 
   if (error) {
     return (
-      <div className="flex items-center justify-center" style={{ width, height }}>
+      <div className="flex items-center justify-center w-full h-full">
         <div className="text-center">
           <div className="text-red-500 mb-2">⚠️</div>
           <p className="text-red-600">{error}</p>
@@ -92,8 +84,8 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   }
 
   return (
-    <div className="pdf-viewer" style={{ width, height }}>
-      <div className="mb-4 flex items-center justify-between">
+    <div className="pdf-viewer w-full h-full flex flex-col">
+      <div className="mb-4 flex items-center justify-between flex-shrink-0">
         <div className="flex items-center space-x-2">
           <button
             onClick={() => goToPage(pageNumber - 1)}
@@ -115,7 +107,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
         </div>
       </div>
 
-      <div className="border rounded overflow-auto" style={{ height: height - 60 }}>
+      <div className="border rounded overflow-auto flex-1">
         {pdfUrl && (
           <Document
             file={pdfUrl}

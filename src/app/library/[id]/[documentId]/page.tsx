@@ -6,6 +6,7 @@ import { getLibraryDocumentById } from '@/modules/library/library.api';
 import { getMediaFile } from '@/lib/storage.api';
 import PDFViewer from '@/modules/library/components/PDFViewer';
 import type { ApiLibraryDetail, FileMetadata } from '@/modules/library/types';
+import styles from './page.module.css';
 
 export default function DocumentDetailPage() {
   const params = useParams();
@@ -80,10 +81,10 @@ export default function DocumentDetailPage() {
   }
 
   return (
-    <div className="mx-auto p-4">
+    <div className={`${styles.container} `}>
       {pdfBlob && (
-        <div className="mt-6">
-          <PDFViewer pdfBlob={pdfBlob} width={800} height={600} />
+        <div className={styles.pdfContainer}>
+          <PDFViewer pdfBlob={pdfBlob} />
         </div>
       )}
     </div>
