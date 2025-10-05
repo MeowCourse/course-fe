@@ -97,7 +97,7 @@ export default function LibraryPage() {
       ) : (
         <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {libraries.map((library) => (
-            <LibraryCard key={library.id} library={library as any} imageUrls={imageUrls} />
+            <LibraryCard key={library.id} library={library} imageUrls={imageUrls} />
           ))}
         </div>
       )}

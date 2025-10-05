@@ -1,54 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Search } from "lucide-react";
 import { fetchCourses } from "@/modules/course/course.thunks";
 import { selectCourse } from "@/modules/course/course.slice";
 import type { AppDispatch } from "@/store";
-import { CourseFilters, CourseCard } from "@/modules/course/components";
+import { CourseCard } from "@/modules/course/components";
 
 export default function CoursesPage() {
   const dispatch = useDispatch<AppDispatch>();
-  const { courses, loading, error } = useSelector(selectCourse);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterPublic, setFilterPublic] = useState<string>("all");
-  const [filterCreatedBy, setFilterCreatedBy] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<string>("newest");
+  const { courses, loading } = useSelector(selectCourse);
 
   useEffect(() => {
     dispatch(fetchCourses({}));
   }, [dispatch]);
-
-  const filteredAndSortedCourses = courses
-    .filter(course => {
-      const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           course.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           course.headline.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           course.createdBy.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesPublic = filterPublic === "all" ||
-                           (filterPublic === "public" && course.isPublic) ||
-                           (filterPublic === "private" && !course.isPublic);
-      const matchesCreatedBy = filterCreatedBy === "all" || course.createdBy === filterCreatedBy;
-      return matchesSearch && matchesPublic && matchesCreatedBy;
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case "popular":
-          return b.enrolledCount - a.enrolledCount;
-        case "rating":
-          return b.rating - a.rating;
-        case "enrolled":
-          return b.enrolledCount - a.enrolledCount;
-        case "views":
-          return b.viewCount - a.viewCount;
-        case "newest":
-        default:
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      }
-    });
 
   if (loading) {
     return (
@@ -68,56 +34,30 @@ export default function CoursesPage() {
         </p>
       </div>
 
-      {/* Filters */}
-      <Card className="mb-8">
-        <CardContent className="pt-6">
-          <CourseFilters
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            filterPublic={filterPublic}
-            onPublicChange={setFilterPublic}
-            filterCreatedBy={filterCreatedBy}
-            onCreatedByChange={setFilterCreatedBy}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-          />
-        </CardContent>
-      </Card>
-
       {/* Results count */}
       <div className="mb-6">
         <p className="text-muted-foreground">
-          Hiển thị {filteredAndSortedCourses.length} khóa học
+          Hiển thị {courses.length} khóa học
         </p>
       </div>
 
       {/* Course Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredAndSortedCourses.map((course) => (
+        {courses.map((course) => (
           <CourseCard key={course.id} course={course} />
         ))}
       </div>
 
       {/* Empty state */}
-      {filteredAndSortedCourses.length === 0 && (
+      {courses.length === 0 && (
         <div className="text-center py-12">
           <div className="mx-auto h-24 w-24 rounded-full bg-muted flex items-center justify-center mb-4">
             <Search className="h-12 w-12 text-muted-foreground" />
           </div>
           <h3 className="text-lg font-semibold mb-2">Không tìm thấy khóa học</h3>
           <p className="text-muted-foreground mb-4">
-            Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm
+            Không có khóa học nào được tìm thấy.
           </p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setSearchTerm("");
-              setFilterPublic("all");
-              setFilterCreatedBy("all");
-            }}
-          >
-            Xóa bộ lọc
-          </Button>
         </div>
       )}
     </div>

@@ -13,32 +13,6 @@ interface CourseTableProps {
   onDelete: (courseId: string) => void;
 }
 
-const getStatusBadge = (status: string) => {
-  switch (status) {
-    case 'published':
-      return <Badge variant="default">Đã xuất bản</Badge>;
-    case 'draft':
-      return <Badge variant="secondary">Nháp</Badge>;
-    case 'archived':
-      return <Badge variant="outline">Lưu trữ</Badge>;
-    default:
-      return <Badge variant="secondary">{status}</Badge>;
-  }
-};
-
-const getLevelBadge = (level: string) => {
-  switch (level) {
-    case 'beginner':
-      return <Badge variant="outline">Cơ bản</Badge>;
-    case 'intermediate':
-      return <Badge variant="secondary">Trung cấp</Badge>;
-    case 'advanced':
-      return <Badge variant="destructive">Nâng cao</Badge>;
-    default:
-      return <Badge variant="outline">{level}</Badge>;
-  }
-};
-
 export function CourseTable({ courses, loading, onEdit, onDelete }: CourseTableProps) {
   return (
     <div className="overflow-x-auto">
@@ -60,19 +34,22 @@ export function CourseTable({ courses, loading, onEdit, onDelete }: CourseTableP
               <td className="py-2">
                 <div>
                   <div className="font-medium">{course.title}</div>
-                  <div className="text-xs text-muted-foreground">{course.category}</div>
+                  <div className="text-xs text-muted-foreground">{course.tags.join(', ')}</div>
                 </div>
               </td>
-              <td className="py-2">{course.instructor.name}</td>
-              <td className="py-2">{getLevelBadge(course.level)}</td>
+              <td className="py-2">{course.createdBy}</td>
               <td className="py-2">
-                {course.price === 0 ? (
-                  <Badge variant="outline">Miễn phí</Badge>
-                ) : (
-                  `${course.price.toLocaleString()} VND`
-                )}
+                <Badge variant="outline">N/A</Badge>
               </td>
-              <td className="py-2">{getStatusBadge(course.status)}</td>
+              <td className="py-2">N/A</td>
+              <td className="py-2">
+                <Badge variant={course.isPublic ? "default" : "secondary"}>
+                  {course.isPublic ? "Công khai" : "Riêng tư"}
+                </Badge>
+              </td>
+              <td className="py-2">
+                {course.enrolledCount}
+              </td>
               <td className="py-2 text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
