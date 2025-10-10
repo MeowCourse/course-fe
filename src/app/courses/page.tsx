@@ -7,6 +7,7 @@ import { fetchCourses } from "@/modules/course/course.thunks";
 import { selectCourse } from "@/modules/course/course.slice";
 import type { AppDispatch } from "@/store";
 import { CourseCard } from "@/modules/course/components";
+import { CreateCourseDialog } from "@/modules/admin/course/components";
 
 export default function CoursesPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -28,10 +29,15 @@ export default function CoursesPage() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-4xl font-bold tracking-tight mb-2">Khóa học</h1>
-        <p className="text-xl text-muted-foreground">
-          Khám phá {courses.length} khóa học chất lượng cao từ các chuyên gia hàng đầu
-        </p>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight mb-2">Khóa học</h1>
+            <p className="text-xl text-muted-foreground">
+              Khám phá {courses.length} khóa học chất lượng cao từ các chuyên gia hàng đầu
+            </p>
+          </div>
+          <CreateCourseDialog onSuccess={() => dispatch(fetchCourses({}))} />
+        </div>
       </div>
 
       {/* Results count */}

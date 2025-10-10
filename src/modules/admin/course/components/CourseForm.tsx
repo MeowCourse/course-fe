@@ -7,21 +7,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { DialogFooter } from "@/components/ui/dialog";
 import { UseFormReturn } from "react-hook-form";
-
-interface CourseFormData {
-  title: string;
-  description: string;
-  instructor: string;
-  duration: string;
-  level: string;
-  price: number;
-  category: string;
-  status: string;
-}
+import { CreateCourse } from "../create-course.types";
 
 interface CourseFormProps {
-  form: UseFormReturn<CourseFormData>;
-  onSubmit: (data: CourseFormData) => void;
+  form: UseFormReturn<CreateCourse>;
+  onSubmit: (data: CreateCourse) => void;
   loading: boolean;
   isEdit?: boolean;
 }
@@ -49,88 +39,45 @@ export function CourseForm({ form, onSubmit, loading, isEdit = false }: CourseFo
           />
         </div>
         
-        <div className="grid grid-cols-2 gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="instructor">Giảng viên</Label>
-            <Input
-              id="instructor"
-              {...form.register("instructor", { required: true })}
-              placeholder="Tên giảng viên"
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="duration">Thời lượng</Label>
-            <Input
-              id="duration"
-              {...form.register("duration", { required: true })}
-              placeholder="VD: 10 tuần"
-            />
-          </div>
+        <div className="grid gap-2">
+          <Label htmlFor="headline">Headline</Label>
+          <Input
+            id="headline"
+            {...form.register("headline", { required: true })}
+            placeholder="Mô tả ngắn gọn về khóa học"
+          />
         </div>
-        
-        <div className="grid grid-cols-2 gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="level">Cấp độ</Label>
-            <Select
-              onValueChange={(value) => form.setValue("level", value)}
-              defaultValue={form.getValues("level")}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Chọn cấp độ" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="beginner">Cơ bản</SelectItem>
-                <SelectItem value="intermediate">Trung cấp</SelectItem>
-                <SelectItem value="advanced">Nâng cao</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="price">Giá (VND)</Label>
-            <Input
-              id="price"
-              type="number"
-              {...form.register("price", { required: true, valueAsNumber: true })}
-              placeholder="0"
-            />
-          </div>
+
+        <div className="grid gap-2">
+          <Label htmlFor="thumbnailId">Thumbnail ID</Label>
+          <Input
+            id="thumbnailId"
+            {...form.register("thumbnailId", { required: true })}
+            placeholder="ID của ảnh thumbnail"
+          />
         </div>
-        
-        <div className="grid grid-cols-2 gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="category">Danh mục</Label>
-            <Select
-              onValueChange={(value) => form.setValue("category", value)}
-              defaultValue={form.getValues("category")}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Chọn danh mục" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="programming">Lập trình</SelectItem>
-                <SelectItem value="design">Thiết kế</SelectItem>
-                <SelectItem value="business">Kinh doanh</SelectItem>
-                <SelectItem value="marketing">Marketing</SelectItem>
-                <SelectItem value="language">Ngoại ngữ</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="status">Trạng thái</Label>
-            <Select
-              onValueChange={(value) => form.setValue("status", value)}
-              defaultValue={form.getValues("status")}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Chọn trạng thái" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="draft">Nháp</SelectItem>
-                <SelectItem value="published">Đã xuất bản</SelectItem>
-                <SelectItem value="archived">Lưu trữ</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+
+        <div className="grid gap-2">
+          <Label htmlFor="tags">Tags</Label>
+          <Input
+            id="tags"
+            {...form.register("tags")}
+            placeholder="Nhập tags cách nhau bởi dấu phẩy"
+            onChange={(e) => {
+              const tags = e.target.value.split(',').map(tag => tag.trim()).filter(tag => tag);
+              form.setValue("tags", tags);
+            }}
+          />
+        </div>
+
+        <div className="flex items-center space-x-2">
+          <input
+            type="checkbox"
+            id="isPublic"
+            {...form.register("isPublic")}
+            className="rounded"
+          />
+          <Label htmlFor="isPublic">Công khai khóa học</Label>
         </div>
       </div>
       
@@ -143,4 +90,3 @@ export function CourseForm({ form, onSubmit, loading, isEdit = false }: CourseFo
   );
 }
 
-export type { CourseFormData };

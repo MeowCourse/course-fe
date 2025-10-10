@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { CourseForm, CourseFormData } from "./CourseForm";
+import { CourseForm } from "./CourseForm";
+import { CreateCourse } from "../create-course.types";
 import { UseFormReturn } from "react-hook-form";
 
 interface CourseFiltersProps {
@@ -20,8 +21,8 @@ interface CourseFiltersProps {
   loading: boolean;
   dialogOpen: boolean;
   onDialogOpenChange: (open: boolean) => void;
-  form: UseFormReturn<CourseFormData>;
-  onCreateCourse: (data: CourseFormData) => void;
+  form: UseFormReturn<CreateCourse>;
+  onCreateCourse: (data: CreateCourse) => void;
 }
 
 export function CourseFilters({

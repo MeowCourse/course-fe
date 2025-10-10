@@ -1,4 +1,5 @@
 export { CourseTable } from './CourseTable';
-export { CourseForm, type CourseFormData } from './CourseForm';
+export { CourseForm } from './CourseForm';
 export { CourseFilters } from './CourseFilters';
 export { CoursePagination } from './CoursePagination';
+export { CreateCourseDialog } from './CreateCourseDialog';

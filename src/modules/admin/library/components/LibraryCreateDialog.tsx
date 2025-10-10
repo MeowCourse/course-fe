@@ -74,9 +74,7 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
         
         // Upload file to storage
         const uploadResponse = await uploadFile(file);
-        console.log('Upload response:', uploadResponse);
         form.setValue('thumbnailId', uploadResponse.objectKey);
-        console.log('Form values:', form.getValues());
         toast.success('Upload thumbnail thành công!');
       } catch (error) {
         toast.error('Có lỗi xảy ra khi upload thumbnail');
@@ -108,7 +106,6 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
         visible: data.visible,
       };
       
-      console.log('Creating library with data:', requestData);
       await createLibraryEntry(requestData);
       toast.success('Tạo thư viện thành công!');
       form.reset();
