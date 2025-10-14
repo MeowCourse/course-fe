@@ -21,3 +21,20 @@ export const createCourse = createAsyncThunk<
     }
   }
 );
+
+export const deleteCourse = createAsyncThunk<
+  string,
+  string,
+  { rejectValue: string }
+>(
+  'adminCourse/deleteCourse',
+  async (id, { rejectWithValue }) => {
+    try {
+      await axiosInstance.delete(`/course/${id}`);
+      return id;
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to delete course';
+      return rejectWithValue(message);
+    }
+  }
+);

@@ -1,7 +1,8 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import type { RootState } from '@/store';
-import { fetchCourses, fetchCourseById } from './course.thunks';
-import type { Course } from './types';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import type { RootState } from "@/store";
+import { fetchCourses, fetchCourseById } from "./course.thunks";
+import type { Course } from "./types";
+import { deleteCourse } from "../admin/course/course.thunks";
 
 export interface CourseState {
   courses: Course[];
@@ -18,7 +19,7 @@ const initialState: CourseState = {
 };
 
 const courseSlice = createSlice({
-  name: 'course',
+  name: "course",
   initialState,
   reducers: {
     clearError(state) {
@@ -30,6 +31,7 @@ const courseSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      // fetchCourses
       .addCase(fetchCourses.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -40,8 +42,10 @@ const courseSlice = createSlice({
       })
       .addCase(fetchCourses.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload ?? 'Failed to fetch courses';
+        state.error = action.payload ?? "Failed to fetch courses";
       })
+
+      // fetchCourseById
       .addCase(fetchCourseById.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -52,7 +56,27 @@ const courseSlice = createSlice({
       })
       .addCase(fetchCourseById.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload ?? 'Failed to fetch course';
+        state.error = action.payload ?? "Failed to fetch course";
+      })
+
+      // deleteCourse
+      .addCase(deleteCourse.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(
+        deleteCourse.fulfilled,
+        (state, action: PayloadAction<string>) => {
+          state.loading = false;
+          state.courses = state.courses.filter((c) => c.id !== action.payload);
+          if (state.currentCourse?.id === action.payload) {
+            state.currentCourse = null;
+          }
+        }
+      )
+      .addCase(deleteCourse.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload ?? "Failed to delete course";
       });
   },
 });
@@ -61,6 +85,6 @@ export const { clearError, setCurrentCourse } = courseSlice.actions;
 
 export const selectCourse = (state: RootState) => state.course;
 
-export { fetchCourses, fetchCourseById };
+export { fetchCourses, fetchCourseById, deleteCourse };
 
 export default courseSlice.reducer;
