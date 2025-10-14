@@ -7,7 +7,7 @@ import { fetchCourses } from "@/modules/course/course.thunks";
 import { selectCourse } from "@/modules/course/course.slice";
 import type { AppDispatch } from "@/store";
 import { CourseCard } from "@/modules/course/components";
-import { CreateCourseDialog } from "@/modules/admin/course/components";
+import CreateCourseDialog from "@/modules/admin/course/components/CreateCourseDialog";
 
 export default function CoursesPage() {
   const dispatch = useDispatch<AppDispatch>();
