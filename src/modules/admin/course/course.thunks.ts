@@ -1,6 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { axiosInstance } from '@/lib/axios';
-import type { CreateCourse } from './create-course.types';
+import type { CreateCourse } from './schema';
 
 export const createCourse = createAsyncThunk<
   CreateCourse,

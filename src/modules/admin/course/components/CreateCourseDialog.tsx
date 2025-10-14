@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 import { isAdmin } from "@/lib/auth-utils";
-import { CreateCourse } from "../create-course.types";
+import { CreateCourse } from "../schema";
 import { CourseForm } from "./CourseForm";
 
 interface CreateCourseDialogProps {

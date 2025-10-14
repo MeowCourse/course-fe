@@ -1,2 +1,2 @@
-export * from './create-course.types';
+export * from './schema';
 export * from './course.thunks';

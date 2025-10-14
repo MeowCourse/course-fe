@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { CourseForm } from "./CourseForm";
-import { CreateCourse } from "../create-course.types";
+import { CreateCourse } from "../schema";
 import { UseFormReturn } from "react-hook-form";
 
 interface CourseFiltersProps {
