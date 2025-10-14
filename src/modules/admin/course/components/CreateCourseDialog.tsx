@@ -17,6 +17,18 @@ import { isAdmin } from "@/lib/auth-utils";
 import { CreateCourse as CreateCourseType } from "../schema";
 import { createCourse } from "@/modules/admin/course";
 import { toast } from "sonner";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { ThumbnailUploader } from "@/components/ThumbnailUploader";
 
 interface CreateCourseDialogProps {
   onSuccess?: () => void;
@@ -26,7 +38,7 @@ export default function CreateCourseDialog({ onSuccess }: CreateCourseDialogProp
   const dispatch = useAppDispatch() as AppDispatch;
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [thumbnailBlob, setThumbnailBlob] = useState<Blob | null>(null);
 
   const form = useForm<CreateCourseType>({
     defaultValues: {
@@ -35,49 +47,42 @@ export default function CreateCourseDialog({ onSuccess }: CreateCourseDialogProp
       headline: "",
       tags: [],
       isPublic: true,
-      thumbnailId: "",
+      thumbnailId: undefined,
       chapters: [],
     } as Partial<CreateCourseType>,
   });
 
-  const { register, handleSubmit, reset, setValue, watch } = form;
-
-  const onPickFile = (file?: File) => {
-    if (!file) return setThumbnailFile(null);
-    if (!file.type.startsWith("image/")) {
-      toast.error("Vui lòng chọn file ảnh hợp lệ (jpg/png)");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Kích thước file không được vượt quá 5MB");
-      return;
-    }
-    setThumbnailFile(file);
-  };
+  const { control, handleSubmit, setValue, watch, reset } = form;
 
   const onSubmit = async (data: CreateCourseType) => {
     try {
       setLoading(true);
-      const formData = new FormData();
+
       const payload = { ...data } as any;
       if (!payload.tags) payload.tags = [];
       if (!payload.chapters) payload.chapters = [];
 
+      const formData = new FormData();
       formData.append("payload", JSON.stringify(payload));
-      if (thumbnailFile) {
-        formData.append("file", thumbnailFile);
+
+      if (thumbnailBlob) {
+        const fileToUpload = thumbnailBlob instanceof File
+          ? thumbnailBlob
+          : new File([thumbnailBlob], "thumbnail.jpg", { type: (thumbnailBlob as Blob).type || "image/jpeg" });
+        formData.append("file", fileToUpload);
       }
 
-      console.log("FormData:", Object.fromEntries(formData.entries()));
+      console.log("Creating course payload:", payload);
+      console.log("FormData entries:", Object.fromEntries(formData.entries()));
 
-      const resultAction = await dispatch(createCourse(formData) as any).unwrap();
+      const result = await dispatch(createCourse(formData) as any).unwrap();
 
       toast.success("Tạo khóa học thành công");
       setOpen(false);
       reset();
-      setThumbnailFile(null);
+      setThumbnailBlob(null);
       onSuccess?.();
-      return resultAction;
+      return result;
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       toast.error("Tạo khóa học thất bại: " + message);
@@ -90,7 +95,7 @@ export default function CreateCourseDialog({ onSuccess }: CreateCourseDialogProp
   if (!isAdmin()) return null;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { reset(); setThumbnailBlob(null); } }}>
       <DialogTrigger asChild>
         <Button>
           <Plus className="mr-2 h-4 w-4" />
@@ -103,67 +108,113 @@ export default function CreateCourseDialog({ onSuccess }: CreateCourseDialogProp
           <DialogTitle>Tạo khóa học mới</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid gap-2">
-            <label className="text-sm font-medium">Tiêu đề</label>
-            <input
-              {...register("title", { required: true })}
-              placeholder="Nhập tên khóa học"
-              className="input"
+        <Form {...form}>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <FormField
+              control={control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tiêu đề</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nhập tên khóa học" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
 
-          <div className="grid gap-2">
-            <label className="text-sm font-medium">Headline</label>
-            <input
-              {...register("headline")}
-              placeholder="Mô tả ngắn"
-              className="input"
+            <FormField
+              control={control}
+              name="headline"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Headline</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Mô tả ngắn" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
 
-          <div className="grid gap-2">
-            <label className="text-sm font-medium">Mô tả</label>
-            <textarea
-              {...register("description")}
-              rows={4}
-              placeholder="Mô tả chi tiết"
-              className="textarea"
+            <FormField
+              control={control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Mô tả</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Mô tả chi tiết" rows={4} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
 
-          <div className="grid gap-2">
-            <label className="text-sm font-medium">Tags (phân cách bằng dấu phẩy)</label>
-            <input
-              value={(watch("tags") || []).join(",")}
-              onChange={(e) => setValue("tags", e.target.value.split(",").map(s => s.trim()).filter(Boolean))}
-              placeholder="React, TypeScript"
-              className="input"
+            <FormField
+              control={control}
+              name="tags"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tags (phân cách bằng dấu phẩy)</FormLabel>
+                  <FormControl>
+                    <Input
+                      value={(field.value || []).join(",")}
+                      onChange={(e) => field.onChange(e.target.value.split(",").map((s: string) => s.trim()).filter(Boolean))}
+                      placeholder="React, TypeScript"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
 
-          <div className="grid gap-2">
-            <label className="text-sm font-medium">Thumbnail (tùy chọn)</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => onPickFile(e.target.files?.[0])}
-              className="file-input"
+            <FormField
+              control={control}
+              name="thumbnailId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <ThumbnailUploader
+                      value={field.value}
+                      previewBlob={thumbnailBlob}
+                      onChange={(id) => setValue("thumbnailId" as any, id)}
+                      onChangeBlob={(b) => setThumbnailBlob(b || null)}
+                      upload={false}
+                      inputId="create-course-thumbnail"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-            {thumbnailFile && (
-              <div className="text-sm text-muted-foreground">{thumbnailFile.name}</div>
-            )}
-          </div>
 
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => { setOpen(false); reset(); setThumbnailFile(null); }}>
-              Hủy
-            </Button>
-            <Button type="submit" disabled={loading}>
-              {loading ? "Đang tạo..." : "Tạo khóa học"}
-            </Button>
-          </div>
-        </form>
+            <FormField
+              control={control}
+              name="isPublic"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between p-4 border rounded-lg">
+                  <div>
+                    <FormLabel>Công khai</FormLabel>
+                  </div>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange as any} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-end items-center gap-2">
+              <Button type="button" variant="outline" onClick={() => { setOpen(false); reset(); setThumbnailBlob(null); }} disabled={loading}>
+                Hủy
+              </Button>
+              <Button type="submit" disabled={loading}>
+                {loading ? 'Đang tạo...' : 'Tạo khóa học'}
+              </Button>
+            </div>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );
