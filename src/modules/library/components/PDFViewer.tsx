@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
@@ -44,7 +43,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob }) => {
         URL.revokeObjectURL(pdfUrl);
       }
     };
-  }, [pdfBlob]);
+  }, [pdfBlob, pdfUrl]);
 
   // Fix sau
   useLayoutEffect(() => {

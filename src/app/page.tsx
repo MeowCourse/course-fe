@@ -3,12 +3,9 @@
 import { BookOpen, LineChart, PlayCircle, Users } from "lucide-react";
 
 import { StatCard } from "@/modules/dashboard/components/StatCard";
-import { CourseItem } from "@/modules/dashboard/components/CourseItem";
 import { QuickLinks } from "@/modules/dashboard/components/QuickLinks";
-import { type Course, type Stat } from "@/modules/dashboard/types";
+import { type Stat } from "@/modules/dashboard/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 const stats: Stat[] = [
   {
@@ -38,33 +35,6 @@ const stats: Stat[] = [
     value: 0,
     delta: { value: 0 },
     icon: <LineChart className="size-4 text-muted-foreground" />,
-  },
-];
-
-const courses: Course[] = [
-  {
-    id: "1",
-    title: "Next.js 15 & React 19 từ A-Z",
-    category: "Frontend",
-    progress: 42,
-    lessons: 68,
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    title: "TypeScript nâng cao trong dự án thực tế",
-    category: "Programming",
-    progress: 75,
-    lessons: 40,
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "3",
-    title: "Thiết kế UI hiện đại với Tailwind CSS v4",
-    category: "UI/UX",
-    progress: 18,
-    lessons: 24,
-    updatedAt: new Date().toISOString(),
   },
 ];
 

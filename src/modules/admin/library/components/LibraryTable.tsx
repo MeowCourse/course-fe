@@ -80,7 +80,6 @@ export function LibraryTable({ entries, onUpdate }: LibraryTableProps) {
               <TableCell onClick={(e) => e.stopPropagation()}>
                 <LibraryActionButtons
                   entry={entry}
-                  onUpdate={onUpdate}
                   onDelete={onUpdate}
                 />
               </TableCell>

@@ -17,11 +17,10 @@ import { toast } from 'sonner';
 
 interface LibraryActionButtonsProps {
   entry: LibraryEntry;
-  onUpdate?: () => void;
   onDelete?: () => void;
 }
 
-export function LibraryActionButtons({ entry, onUpdate, onDelete }: LibraryActionButtonsProps) {
+export function LibraryActionButtons({ entry, onDelete }: LibraryActionButtonsProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 

@@ -5,7 +5,7 @@ export const CreateCourseSchema = z.object({
   description: z.string(),
   tags: z.array(z.string()),
   isPublic: z.boolean(),
-  thumbnailId: z.string(),
+  thumbnailId: z.string().optional(),
   headline: z.string(),
 });
 

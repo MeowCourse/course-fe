@@ -52,13 +52,13 @@ export default function CreateCourseDialog({ onSuccess }: CreateCourseDialogProp
     } as Partial<CreateCourseType>,
   });
 
-  const { control, handleSubmit, setValue, watch, reset } = form;
+  const { control, handleSubmit, setValue, reset } = form;
 
   const onSubmit = async (data: CreateCourseType) => {
     try {
       setLoading(true);
 
-      const payload = { ...data } as any;
+      const payload = { ...data } as CreateCourseType & { chapters: string[] };
       if (!payload.tags) payload.tags = [];
       if (!payload.chapters) payload.chapters = [];
 
@@ -75,7 +75,7 @@ export default function CreateCourseDialog({ onSuccess }: CreateCourseDialogProp
       console.log("Creating course payload:", payload);
       console.log("FormData entries:", Object.fromEntries(formData.entries()));
 
-      const result = await dispatch(createCourse(formData) as any).unwrap();
+      const result = await dispatch(createCourse(formData)).unwrap();
 
       toast.success("Tạo khóa học thành công");
       setOpen(false);
@@ -161,7 +161,7 @@ export default function CreateCourseDialog({ onSuccess }: CreateCourseDialogProp
                   <FormControl>
                     <Input
                       value={(field.value || []).join(",")}
-                      onChange={(e) => field.onChange(e.target.value.split(",").map((s: string) => s.trim()).filter(Boolean))}
+                      onChange={(e) => field.onChange(e.target.value.split(",").map(s => s.trim()).filter(Boolean))}
                       placeholder="React, TypeScript"
                     />
                   </FormControl>
@@ -173,13 +173,12 @@ export default function CreateCourseDialog({ onSuccess }: CreateCourseDialogProp
             <FormField
               control={control}
               name="thumbnailId"
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormControl>
                     <ThumbnailUploader
-                      value={field.value}
                       previewBlob={thumbnailBlob}
-                      onChange={(id) => setValue("thumbnailId" as any, id)}
+                      onChange={(id) => setValue("thumbnailId", id)}
                       onChangeBlob={(b) => setThumbnailBlob(b || null)}
                       upload={false}
                       inputId="create-course-thumbnail"
@@ -199,7 +198,7 @@ export default function CreateCourseDialog({ onSuccess }: CreateCourseDialogProp
                     <FormLabel>Công khai</FormLabel>
                   </div>
                   <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange as any} />
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
                 </FormItem>
               )}

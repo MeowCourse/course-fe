@@ -36,6 +36,6 @@ export function useImageLoader(thumbnailIds: string[]) {
         }
       });
     };
-  }, [thumbnailIds]);
+  }, [thumbnailIds, imageUrls]);
   return imageUrls;
 }

@@ -12,7 +12,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { FileText, Eye, Download } from 'lucide-react';
-import { useState } from 'react';
 import { getMediaFile } from '@/lib/storage.api';
 import { useImageLoader } from '@/hooks/useImageLoader';
 import { FileMetadata } from '@/modules/library/types';

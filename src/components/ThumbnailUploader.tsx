@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { useThumbnailUpload } from "@/hooks/useThumbnailUpload";
 
 interface ThumbnailUploaderProps {
-  value?: string | null;
   previewUrl?: string | null;
   previewBlob?: Blob | null;
   onChange?: (thumbnailId?: string) => void;
@@ -21,7 +20,6 @@ interface ThumbnailUploaderProps {
 }
 
 export function ThumbnailUploader({
-  value,
   previewUrl,
   previewBlob,
   onChange,

@@ -1,10 +1,8 @@
 import { axiosInstance } from '@/lib/axios';
-import { timeAgo } from '@/lib/time';
 import mockLibraryDocuments from './mock';
 import type {
   ApiLibraryDocument,
   ApiLibraryDetail,
-  ApiFileMetadata,
   ApiGetLibraryQuery,
   ApiCreateLibraryPayload,
   ApiAddMediaPayload,

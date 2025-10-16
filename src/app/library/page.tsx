@@ -2,12 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { BookOpen } from 'lucide-react';
-import Image from 'next/image';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { getLibraryDocuments } from '../../modules/library/library.api';
-import { getMediaFile } from '@/lib/storage.api';
 import type { ApiLibraryDocument } from '@/modules/library/types';
 import LibraryCard from '@/modules/library/components/LibraryCard';
 import { isAdmin } from '@/lib/auth-utils';
