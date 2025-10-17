@@ -1,40 +1,31 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { getLibraryDocuments } from '../../modules/library/library.api';
-import type { ApiLibraryDocument } from '@/modules/library/types';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { fetchLibraries } from '@/modules/library/library.thunks';
 import LibraryCard from '@/modules/library/components/LibraryCard';
 import { isAdmin } from '@/lib/auth-utils';
 import { LibraryCreateDialog } from '@/modules/admin/library/components/LibraryCreateDialog';
 import { useImageLoader } from '@/hooks/useImageLoader';
 
 export default function LibraryPage() {
-  const [libraries, setLibraries] = useState<ApiLibraryDocument[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
+  const { libraries, loading, error } = useAppSelector((state) => state.library);
+  
+  console.log("LibraryPage libraries: ", libraries);
 
   const thumbnailIds = libraries.map(lib => lib.thumbnailId).filter(Boolean) as string[];
   const imageUrls = useImageLoader(thumbnailIds);
 
-  const fetchLibraries = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await getLibraryDocuments();
-      setLibraries(response);
-    } catch (err) {
-      console.error('Error fetching libraries:', err);
-      setError('Không thể tải danh sách thư viện. Vui lòng thử lại.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    fetchLibraries();
-  }, [fetchLibraries]);
+    dispatch(fetchLibraries({}));
+  }, [dispatch]);
+
+  const handleRetry = () => {
+    dispatch(fetchLibraries({}));
+  };
 
   if (loading) {
     return (
@@ -57,7 +48,7 @@ export default function LibraryPage() {
             <div className="text-red-500 text-4xl mb-4">⚠️</div>
             <h3 className="text-lg font-medium mb-2">Có lỗi xảy ra</h3>
             <p className="text-muted-foreground mb-4">{error}</p>
-            <Button onClick={fetchLibraries} variant="outline">
+            <Button onClick={handleRetry} variant="outline">
               Thử lại
             </Button>
           </div>
@@ -77,7 +68,7 @@ export default function LibraryPage() {
             </p>
           </div>
           {isAdmin() && (
-            <LibraryCreateDialog onSuccess={fetchLibraries} />
+            <LibraryCreateDialog onSuccess={() => handleRetry()} />
           )}
         </div>
       </div>

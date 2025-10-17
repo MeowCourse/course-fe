@@ -2,19 +2,20 @@
 
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getLibraryDocumentById } from '@/modules/library/library.api';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { fetchLibraryById } from '@/modules/library/library.thunks';
 import { getMediaFile } from '@/lib/storage.api';
 import PDFViewer from '@/modules/library/components/PDFViewer';
-import type { ApiLibraryDetail, FileMetadata } from '@/modules/library/types';
+import type { FileMetadata } from '@/modules/library/types';
 import styles from './page.module.css';
 
 export default function DocumentDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const documentId = params.documentId as string;
-  const [document, setDocument] = useState<ApiLibraryDetail | null>(null);
+  const dispatch = useAppDispatch();
+  const { currentLibrary: document, loading, error: libraryError } = useAppSelector((state) => state.library);
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Lọc metadata của document cụ thể
@@ -23,23 +24,10 @@ export default function DocumentDetailPage() {
   );
 
   useEffect(() => {
-    const fetchDocument = async () => {
-      try {
-        setLoading(true);
-        const data = await getLibraryDocumentById(id);
-        setDocument(data);
-      } catch (err) {
-        console.error('Error fetching document:', err);
-        setError('Không thể tải tài liệu. Vui lòng thử lại sau.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     if (id) {
-      fetchDocument();
+      dispatch(fetchLibraryById(id));
     }
-  }, [id]);
+  }, [id, dispatch]);
 
   // Lấy PDF blob khi có documentMetadata
   useEffect(() => {
@@ -47,6 +35,7 @@ export default function DocumentDetailPage() {
       if (!documentMetadata) return;
 
       try {
+        setError(null);
         const blob = await getMediaFile(documentMetadata.id, 'pdf');
         setPdfBlob(blob);
       } catch (err) {
@@ -57,6 +46,8 @@ export default function DocumentDetailPage() {
 
     fetchPdfBlob();
   }, [documentMetadata]);
+
+  const displayError = libraryError || error;
 
   if (loading) {
     return (
@@ -69,12 +60,12 @@ export default function DocumentDetailPage() {
     );
   }
 
-  if (error) {
+  if (displayError) {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
           <div className="text-red-500 mb-2">⚠️</div>
-          <p className="text-red-600">{error}</p>
+          <p className="text-red-600">{displayError}</p>
         </div>
       </div>
     );

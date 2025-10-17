@@ -1,26 +1,26 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, FileText } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getLibraryDocumentById } from '../../../modules/library/library.api';
-import type { ApiLibraryDetail } from '../../../modules/library/types';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { fetchLibraryById } from '@/modules/library/library.thunks';
+import type { FileMetadata } from '../../../modules/library/types';
 import { getMediaFile } from '@/lib/storage.api';
 import { isAdmin } from '@/lib/auth-utils';
 import { AddDocumentDialog } from '@/modules/admin/library/components/AddDocumentDialog';
-import type { FileMetadata } from '@/modules/library/types';
-
+import { useRouter } from 'next/navigation';
 
 export default function LibraryDetailPage() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { currentLibrary: library, loading, error } = useAppSelector((state) => state.library);
   const [id, setId] = useState<string | null>(null);
-  const [library, setLibrary] = useState<ApiLibraryDetail | null>(null);
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const pathParts = window.location.pathname.split('/');
@@ -28,23 +28,10 @@ export default function LibraryDetailPage() {
     setId(docId);
   }, []);
 
-  const fetchLibraryData = useCallback(async () => {
+  const fetchLibraryData = useCallback(() => {
     if (!id) return;
-    try {
-      setLoading(true);
-      setError(null);
-      
-      // Giả sử getLibraryDocumentById trả về cấu trúc { data: { ... } }
-      const response = await getLibraryDocumentById(id);
-      setLibrary(response);
-
-    } catch (err) {
-      console.error('Error fetching library data:', err);
-      setError('Không thể tải thông tin thư viện. Vui lòng thử lại sau.');
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+    dispatch(fetchLibraryById(id));
+  }, [id, dispatch]);
 
   useEffect(() => {
     if (id) {
@@ -142,7 +129,7 @@ export default function LibraryDetailPage() {
           {isAdmin() && (
             <AddDocumentDialog 
               libraryId={library.id} 
-              onSuccess={fetchLibraryData}
+              onSuccess={() => fetchLibraryData()}
             />
           )}
         </div>
