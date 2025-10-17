@@ -47,13 +47,6 @@ export const LibraryDataSchema = z.object({
   offsetMeta: LibraryPaginationSchema,
 });
 
-// Library Fetch Response Schema (full API response)
-export const LibraryFetchResponseSchema = z.object({
-  status: z.string(),
-  message: z.string(),
-  data: LibraryDataSchema,
-});
-
 // Query Schemas
 export const GetLibraryQuerySchema = z.object({
   page: z.number().optional(),
@@ -78,7 +71,6 @@ export type LibraryDocument = z.infer<typeof LibraryDocumentSchema>;
 export type LibraryDetail = z.infer<typeof LibraryDetailSchema>;
 export type LibraryPagination = z.infer<typeof LibraryPaginationSchema>;
 export type LibraryData = z.infer<typeof LibraryDataSchema>;
-export type LibraryFetchResponse = z.infer<typeof LibraryFetchResponseSchema>;
 export type GetLibraryQuery = z.infer<typeof GetLibraryQuerySchema>;
 export type CreateLibraryPayload = z.infer<typeof CreateLibraryPayloadSchema>;
 export type AddMediaPayload = z.infer<typeof AddMediaPayloadSchema>;
