@@ -1,11 +1,12 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import type { RootState } from "@/store";
 import { fetchCourses, fetchCourseById } from "./course.thunks";
-import type { Course } from "./types";
+import type { Course, CourseData } from "./types";
 import { deleteCourse } from "../admin/course/course.thunks";
 
 export interface CourseState {
   courses: Course[];
+  pagination: CourseData['offsetMeta'] | null;
   currentCourse: Course | null;
   loading: boolean;
   error: string | null;
@@ -13,6 +14,7 @@ export interface CourseState {
 
 const initialState: CourseState = {
   courses: [],
+  pagination: null,
   currentCourse: null,
   loading: false,
   error: null,
@@ -38,11 +40,11 @@ const courseSlice = createSlice({
       })
       .addCase(fetchCourses.fulfilled, (state, action) => {
         state.loading = false;
-        state.courses = action.payload;
+        state.courses = action.payload.data;
+        state.pagination = action.payload.offsetMeta;
       })
       .addCase(fetchCourses.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload ?? "Failed to fetch courses";
       })
 
       // fetchCourseById

@@ -13,6 +13,7 @@ export default function CoursesPage() {
   const dispatch = useDispatch<AppDispatch>();
   const { courses, loading } = useSelector(selectCourse);
 
+
   useEffect(() => {
     dispatch(fetchCourses({}));
   }, [dispatch]);

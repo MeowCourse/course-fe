@@ -41,6 +41,14 @@ export const CoursePaginationSchema = z.object({
   limit: z.number(),
   total: z.number(),
   totalPages: z.number(),
+  hasNext: z.boolean(),
+  hasPrev: z.boolean(),
+});
+
+export const CourseDataSchema = z.object({
+  data: z.array(CourseSchema),
+  mode: z.string(),
+  offsetMeta: CoursePaginationSchema,
 });
 
 export const CourseListResponseSchema = z.object({
@@ -58,5 +66,6 @@ export type Course = z.infer<typeof CourseSchema>;
 export type Chapter = z.infer<typeof ChapterSchema>;
 export type Media = z.infer<typeof MediaSchema>;
 export type CoursePagination = z.infer<typeof CoursePaginationSchema>;
+export type CourseData = z.infer<typeof CourseDataSchema>;
 export type CourseListResponse = z.infer<typeof CourseListResponseSchema>;
 export type GetCoursesQuery = z.infer<typeof GetCoursesQuerySchema>;
