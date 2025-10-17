@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { fetchCourseById } from "@/modules/course/course.thunks";
 import { selectCourse } from "@/modules/course/course.slice";
 import type { AppDispatch } from "@/store";
+import { CourseDetailError } from "@/modules/course/components";
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -27,20 +28,9 @@ export default function CourseDetailPage() {
     );
   }
 
-  if (error) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center text-red-500">Lỗi: {error}</div>
-      </div>
-    );
-  }
-
-  if (!currentCourse) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center">Không tìm thấy khóa học</div>
-      </div>
-    );
+  if (error || !currentCourse) {
+    console.error("Course detail error:", error);
+    return <CourseDetailError error={error} />;
   }
 
   return (
