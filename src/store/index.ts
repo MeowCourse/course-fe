@@ -3,6 +3,7 @@ import authReducer from '@/modules/auth/auth.slice';
 import dashboardReducer from '@/modules/dashboard/dashboard.slice';
 import settingsReducer from '@/modules/dashboard/settings.slice';
 import courseReducer from '@/modules/course/course.slice';
+import libraryReducer from '@/modules/library/library.slice';
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     dashboard: dashboardReducer,
     settings: settingsReducer,
     course: courseReducer,
+    library: libraryReducer,
   },
 });
 
