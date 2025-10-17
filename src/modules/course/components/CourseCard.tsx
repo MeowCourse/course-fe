@@ -28,19 +28,13 @@ import { deleteCourse } from "@/modules/admin/course";
 import type { AppDispatch } from "@/store";
 import { isAdmin } from "@/lib/auth-utils";
 import { ConfirmDeleteCourseDialog } from "../../admin/course/components/ConfirmDeleteCourseDialog";
+import { formatDuration } from "@/lib/time";
+import { fetchCourseById } from "../course.thunks";
+import { useRouter } from "next/navigation";
 
 interface CourseCardProps {
   course: Course;
 }
-
-const formatDuration = (minutes: number) => {
-  const hours = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-  if (hours > 0) {
-    return `${hours}h ${mins > 0 ? `${mins}m` : ""}`;
-  }
-  return `${mins}m`;
-};
 
 export function CourseCard({ course }: CourseCardProps) {
   const chapters = course.chapters ?? [];
@@ -68,6 +62,12 @@ export function CourseCard({ course }: CourseCardProps) {
   const dispatch = useDispatch<AppDispatch>();
   const [isDeleting, setIsDeleting] = useState(false);
   const userIsAdmin = isAdmin();
+  const router = useRouter();
+
+  const handleCardClick = () => {
+    dispatch(fetchCourseById(course.id));
+    router.push(`/courses/${course.id}`);
+  };
 
   const handleDeleteConfirmed = async (courseId: string) => {
     if (!courseId) return;
@@ -82,7 +82,7 @@ export function CourseCard({ course }: CourseCardProps) {
   };
 
   return (
-    <Card className="group hover:shadow-lg transition-shadow duration-200">
+    <Card className="group hover:shadow-lg transition-shadow duration-200 cursor-pointer" onClick={handleCardClick}>
       <div className="aspect-video relative overflow-hidden rounded-t-lg bg-muted">
         {imageUrl ? (
           <Image
@@ -174,21 +174,21 @@ export function CourseCard({ course }: CourseCardProps) {
                   onConfirm={handleDeleteConfirmed}
                   isDeleting={isDeleting}
                   trigger={
-                    <Button className="w-auto" variant="destructive" disabled={isDeleting}>
+                    <Button className="w-auto" variant="destructive" disabled={isDeleting} onClick={(e) => e.stopPropagation()}>
                       <Trash2 className="mr-2" />
                       {isDeleting ? "Đang xóa..." : "Xóa"}
                     </Button>
                   }
                 />
 
-                <Link href={`/courses/${course.id}`}>
+                <Link href={`/courses/${course.id}`} onClick={(e) => e.stopPropagation()}>
                   <Button className="w-auto" variant="default">
                     Xem chi tiết
                   </Button>
                 </Link>
               </>
             ) : (
-              <Link href={`/courses/${course.id}`} className="ml-auto">
+              <Link href={`/courses/${course.id}`} className="ml-auto" onClick={(e) => e.stopPropagation()}>
                 <Button className="w-auto" variant="default">
                   Xem chi tiết
                 </Button>
