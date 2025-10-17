@@ -13,10 +13,10 @@ import type { FileMetadata } from '../../../modules/library/types';
 import { getMediaFile } from '@/lib/storage.api';
 import { isAdmin } from '@/lib/auth-utils';
 import { AddDocumentDialog } from '@/modules/admin/library/components/AddDocumentDialog';
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
 
 export default function LibraryDetailPage() {
-  const router = useRouter();
+  // const router = useRouter();
   const dispatch = useAppDispatch();
   const { currentLibrary: library, loading, error } = useAppSelector((state) => state.library);
   const [id, setId] = useState<string | null>(null);

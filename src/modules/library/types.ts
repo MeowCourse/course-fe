@@ -53,18 +53,6 @@ export const GetLibraryQuerySchema = z.object({
   limit: z.number().optional(),
 });
 
-// Payload Schemas
-export const CreateLibraryPayloadSchema = z.object({
-  title: z.string(),
-  thumbnailId: z.string(),
-  visible: z.boolean(),
-});
-
-export const AddMediaPayloadSchema = z.object({
-  fileId: z.string(),
-  thumbnailId: z.string(),
-});
-
 // Type inference from schemas
 export type FileMetadata = z.infer<typeof FileMetadataSchema>;
 export type LibraryDocument = z.infer<typeof LibraryDocumentSchema>;
@@ -72,8 +60,6 @@ export type LibraryDetail = z.infer<typeof LibraryDetailSchema>;
 export type LibraryPagination = z.infer<typeof LibraryPaginationSchema>;
 export type LibraryData = z.infer<typeof LibraryDataSchema>;
 export type GetLibraryQuery = z.infer<typeof GetLibraryQuerySchema>;
-export type CreateLibraryPayload = z.infer<typeof CreateLibraryPayloadSchema>;
-export type AddMediaPayload = z.infer<typeof AddMediaPayloadSchema>;
 
 export type LibraryCategory = {
   id: string;

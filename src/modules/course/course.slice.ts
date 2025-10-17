@@ -43,7 +43,7 @@ const courseSlice = createSlice({
         state.courses = action.payload.data;
         state.pagination = action.payload.offsetMeta;
       })
-      .addCase(fetchCourses.rejected, (state, action) => {
+      .addCase(fetchCourses.rejected, (state) => {
         state.loading = false;
       })
 

@@ -3,10 +3,6 @@ import type { RootState } from '@/store';
 import {
   fetchLibraries,
   fetchLibraryById,
-  createLibrary,
-  deleteLibrary,
-  addMedia,
-  uploadMedia,
 } from './library.thunks';
 import type { LibraryDocument, LibraryDetail, LibraryPagination } from './types';
 
@@ -68,64 +64,6 @@ const librarySlice = createSlice({
         state.error = action.payload ?? 'Failed to fetch library';
       })
 
-      // createLibrary
-      .addCase(createLibrary.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(createLibrary.fulfilled, (state, action) => {
-        state.loading = false;
-        if (action.payload) {
-          state.libraries.push(action.payload);
-        }
-      })
-      .addCase(createLibrary.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload ?? 'Failed to create library';
-      })
-
-      // deleteLibrary
-      .addCase(deleteLibrary.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(deleteLibrary.fulfilled, (state, action) => {
-        state.loading = false;
-        state.libraries = state.libraries.filter((lib) => lib.id !== action.payload);
-        if (state.currentLibrary?.id === action.payload) {
-          state.currentLibrary = null;
-        }
-      })
-      .addCase(deleteLibrary.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload ?? 'Failed to delete library';
-      })
-
-      // addMedia
-      .addCase(addMedia.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(addMedia.fulfilled, (state) => {
-        state.loading = false;
-      })
-      .addCase(addMedia.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload ?? 'Failed to add media';
-      })
-
-      // uploadMedia
-      .addCase(uploadMedia.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(uploadMedia.fulfilled, (state) => {
-        state.loading = false;
-      })
-      .addCase(uploadMedia.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload ?? 'Failed to upload media';
-      });
   },
 });
 
@@ -136,10 +74,6 @@ export const selectLibrary = (state: RootState) => state.library;
 export {
   fetchLibraries,
   fetchLibraryById,
-  createLibrary,
-  deleteLibrary,
-  addMedia,
-  uploadMedia,
 };
 
 export default librarySlice.reducer;
