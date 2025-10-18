@@ -2,8 +2,6 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { Input } from "@/components/ui/input";
 
-pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-
 interface PDFViewerProps {
   pdfBlob: Blob;
 }
@@ -14,36 +12,15 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob }) => {
   const [inputPage, setInputPage] = useState("1");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [scale, setScale] = useState(1);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const loadPDF = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const url = URL.createObjectURL(pdfBlob);
-        setPdfUrl(url);
-        setLoading(false);
-      } catch (err) {
-        console.error("Error loading PDF:", err);
-        setError("Không thể tải PDF. Vui lòng thử lại.");
-        setLoading(false);
-      }
-    };
-
     if (pdfBlob) {
-      loadPDF();
+      setLoading(false);
+      setError(null);
     }
-
-    return () => {
-      if (pdfUrl) {
-        URL.revokeObjectURL(pdfUrl);
-      }
-    };
-  }, [pdfBlob, pdfUrl]);
+  }, [pdfBlob]);
 
   // Fix sau
   useLayoutEffect(() => {
@@ -156,9 +133,9 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob }) => {
       </div>
 
       <div className="border rounded overflow-auto flex-1 flex justify-center" ref={containerRef}>
-        {pdfUrl && (
+        {pdfBlob && (
           <Document
-            file={pdfUrl}
+            file={pdfBlob}
             onLoadSuccess={onDocumentLoadSuccess}
             onLoadError={onDocumentLoadError}
             loading=""

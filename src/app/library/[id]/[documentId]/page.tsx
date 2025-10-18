@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchLibraryById } from '@/modules/library/library.thunks';
 import { getMediaFile } from '@/lib/storage.api';
-// import PDFViewer from '@/modules/library/components/PDFViewer';
+import '@/lib/pdfSetup.client';
+import PDFViewer from '@/modules/library/components/PDFViewer';
 import type { FileMetadata } from '@/modules/library/types';
 import styles from './page.module.css';
 
@@ -75,7 +76,7 @@ export default function DocumentDetailPage() {
     <div className={`${styles.container} `}>
       {pdfBlob && (
         <div className={styles.pdfContainer}>
-          {/* <PDFViewer pdfBlob={pdfBlob} /> */}
+          <PDFViewer pdfBlob={pdfBlob} />
         </div>
       )}
     </div>
