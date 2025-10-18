@@ -1,12 +1,18 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Document, Page } from "react-pdf";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import { downloadFile } from "@/lib/storage.api";
+import { toast } from "sonner";
 
 interface PDFViewerProps {
   pdfBlob: Blob;
+  fileId?: string;
+  fileName?: string;
 }
 
-const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob }) => {
+const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
   const [numPages, setNumPages] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [inputPage, setInputPage] = useState("1");
@@ -90,6 +96,29 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob }) => {
     }
   };
 
+  const handleDownload = async () => {
+    if (!fileId) {
+      toast.error('Không thể tải file này');
+      return;
+    }
+
+    try {
+      const blob = await downloadFile(fileId);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName || `document-${fileId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success('Tài liệu đã được tải xuống');
+    } catch (error) {
+      console.error('Error downloading file:', error);
+      toast.error('Không thể tải tài liệu');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center w-full h-full">
@@ -116,19 +145,27 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob }) => {
     <div className="pdf-viewer w-full h-full flex flex-col">
       {/* Page navigation - input only */}
       <div className="mb-4 flex items-center justify-center flex-shrink-0">
-        <div className="flex items-center space-x-2">
-          <span className="text-sm">Trang</span>
-          <Input
-            type="number"
-            min="1"
-            max={numPages || 1}
-            value={inputPage}
-            onChange={handleInputChange}
-            onKeyPress={handleKeyPress}
-            className="w-16 text-center [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield]"
-            placeholder="1"
-          />
-          <span className="text-sm">/ {numPages}</span>
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
+            <span className="text-sm">Trang</span>
+            <Input
+              type="number"
+              min="1"
+              max={numPages || 1}
+              value={inputPage}
+              onChange={handleInputChange}
+              onKeyPress={handleKeyPress}
+              className="w-16 text-center [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield]"
+              placeholder="1"
+            />
+            <span className="text-sm">/ {numPages}</span>
+          </div>
+          {fileId && (
+            <Button onClick={handleDownload} variant="outline" size="sm">
+              <Download className="h-4 w-4 mr-2" />
+              Tải xuống
+            </Button>
+          )}
         </div>
       </div>
 

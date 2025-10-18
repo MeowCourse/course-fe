@@ -76,7 +76,11 @@ export default function DocumentDetailPage() {
     <div className={`${styles.container} `}>
       {pdfBlob && (
         <div className={styles.pdfContainer}>
-          <PDFViewer pdfBlob={pdfBlob} />
+          <PDFViewer 
+            pdfBlob={pdfBlob} 
+            fileId={documentMetadata?.id}
+            fileName={documentMetadata?.name}
+          />
         </div>
       )}
     </div>
