@@ -16,7 +16,9 @@ import { Label } from '@/components/ui/label';
 import { Plus, Upload, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { uploadFile } from '@/lib/storage.api';
-import { addMediaToLibrary, uploadMediaToLibrary } from '../library.api';
+import { adminAddMedia, adminUploadMedia } from '../library.thunks';
+import { useAppDispatch } from '@/store/hooks';
+import type { AddMediaToLibrary, UploadMediaToLibrary } from '../schema';
 import Image from 'next/image';
 
 interface AddDocumentDialogProps {
@@ -25,6 +27,7 @@ interface AddDocumentDialogProps {
 }
 
 export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogProps) {
+  const dispatch = useAppDispatch();
   const [open, setOpen] = useState(false);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
@@ -107,10 +110,11 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
       setIsUploadingPdf(false);
       
       // Upload media to library with the PDF file
-      await uploadMediaToLibrary({
+      const uploadPayload: UploadMediaToLibrary = {
+        id: libraryId,
         file: pdfFile,
-        id: libraryId
-      });
+      };
+      await dispatch(adminUploadMedia(uploadPayload)).unwrap();
       
       toast.success('Tài liệu đã được thêm thành công');
       
@@ -120,11 +124,13 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
       setThumbnailPreview(null);
       setOpen(false);
 
-      addMediaToLibrary({
+      // Add media metadata
+      const addMediaPayload: AddMediaToLibrary = {
+        id: libraryId,
         fileId: fileId,
         thumbnailId: thumbnailId,
-        id: libraryId
-      });
+      };
+      await dispatch(adminAddMedia(addMediaPayload)).unwrap();
       
       // Call success callback
       onSuccess?.();

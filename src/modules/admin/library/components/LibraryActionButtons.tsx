@@ -11,26 +11,29 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { deleteLibraryEntry } from '../library.api';
-import type { LibraryEntry } from '../library.types';
+import { adminDeleteLibrary, adminFetchLibraries } from '../library.thunks';
+import type { AdminLibraryEntry } from '../schema';
 import { toast } from 'sonner';
+import { useAppDispatch } from '@/store/hooks';
 
 interface LibraryActionButtonsProps {
-  entry: LibraryEntry;
+  entry: AdminLibraryEntry;
   onDelete?: () => void;
 }
 
 export function LibraryActionButtons({ entry, onDelete }: LibraryActionButtonsProps) {
+  const dispatch = useAppDispatch();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
     try {
       setIsDeleting(true);
-      await deleteLibraryEntry(entry.id);
+      await dispatch(adminDeleteLibrary(entry.id)).unwrap();
       toast.success('Xóa thư viện thành công!');
       setDeleteDialogOpen(false);
-      onDelete?.();
+      if (onDelete) onDelete();
+      else dispatch(adminFetchLibraries());
     } catch (error) {
       toast.error('Có lỗi xảy ra khi xóa thư viện');
       console.error('Error deleting library:', error);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { BookOpen } from "lucide-react";
@@ -8,32 +8,20 @@ import {
   LibraryCreateDialog, 
   LibraryTable
 } from "@/modules/admin/library/components";
-import { 
-  getLibraryEntries
-} from "@/modules/admin/library/library.api";
-import type { LibraryEntry } from "@/modules/admin/library/library.types";
 import { toast } from "sonner";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { adminFetchLibraries } from "@/modules/admin/library/library.thunks";
+import { selectAdminLibrary } from "@/modules/admin/library/library.slice";
 
 export default function LibraryPage() {
-  const [libraries, setLibraries] = useState<LibraryEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useAppDispatch();
+  const { entries: libraries, loading } = useAppSelector(selectAdminLibrary);
 
   useEffect(() => {
-    fetchLibraries();
-  }, []);
-
-  const fetchLibraries = async () => {
-    try {
-      setLoading(true);
-      const data = await getLibraryEntries();
-      setLibraries(data);
-    } catch (error) {
-      console.error("Error fetching libraries:", error);
+    dispatch(adminFetchLibraries()).unwrap().catch(() => {
       toast.error("Có lỗi xảy ra khi tải danh sách thư viện");
-    } finally {
-      setLoading(false);
-    }
-  };
+    });
+  }, [dispatch]);
 
   if (loading) {
     return (
@@ -56,7 +44,7 @@ export default function LibraryPage() {
           </p>
         </div>
         
-        <LibraryCreateDialog onSuccess={fetchLibraries} />
+        <LibraryCreateDialog />
       </div>
 
       <Separator />
@@ -70,14 +58,11 @@ export default function LibraryPage() {
             <CardDescription className="text-center mb-6 max-w-sm">
               Bạn chưa tạo thư viện nào. Hãy tạo thư viện đầu tiên để bắt đầu quản lý tài liệu.
             </CardDescription>
-            <LibraryCreateDialog onSuccess={fetchLibraries} />
+            <LibraryCreateDialog />
           </CardContent>
         </Card>
       ) : (
-        <LibraryTable
-          entries={libraries}
-          onUpdate={fetchLibraries}
-        />
+        <LibraryTable entries={libraries} />
       )}
     </div>
   );

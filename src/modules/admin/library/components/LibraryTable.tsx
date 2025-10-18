@@ -1,6 +1,6 @@
 "use client";
 
-import type { LibraryEntry } from "../library.types";
+import type { AdminLibraryEntry } from "../schema";
 import { LibraryActionButtons } from "./LibraryActionButtons";
 import {
   Table,
@@ -16,7 +16,7 @@ import { useRouter } from "next/navigation";
 import { useImageLoader } from "@/hooks/useImageLoader";
 
 interface LibraryTableProps {
-  entries: LibraryEntry[];
+  entries: AdminLibraryEntry[];
   onUpdate?: () => void;
 }
 
@@ -78,10 +78,7 @@ export function LibraryTable({ entries, onUpdate }: LibraryTableProps) {
                 </div>
               </TableCell>
               <TableCell onClick={(e) => e.stopPropagation()}>
-                <LibraryActionButtons
-                  entry={entry}
-                  onDelete={onUpdate}
-                />
+                <LibraryActionButtons entry={entry} onDelete={onUpdate} />
               </TableCell>
             </TableRow>
           ))}

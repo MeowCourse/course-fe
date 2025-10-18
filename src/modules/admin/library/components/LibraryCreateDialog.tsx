@@ -24,10 +24,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { createLibraryEntry } from '../library.api';
-import type { CreateLibraryRequest } from '../library.types';
+import { adminCreateLibrary } from '../library.thunks';
+import type { CreateAdminLibrary } from '../schema';
 import { toast } from 'sonner';
 import { useThumbnailUpload } from '@/hooks/useThumbnailUpload';
+import { useAppDispatch } from '@/store/hooks';
 
 const createLibrarySchema = z.object({
   title: z.string().min(1, 'Tiêu đề là bắt buộc'),
@@ -46,6 +47,7 @@ interface LibraryCreateDialogProps {
 }
 
 export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
+  const dispatch = useAppDispatch();
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -72,18 +74,18 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
         return;
       }
       
-      const requestData: CreateLibraryRequest = {
+      const requestData: CreateAdminLibrary = {
         title: data.title,
         thumbnailId: data.thumbnailId,
         visible: data.visible,
       };
       
-      await createLibraryEntry(requestData);
+  await dispatch(adminCreateLibrary(requestData)).unwrap();
       toast.success('Tạo thư viện thành công!');
       form.reset();
       resetThumbnail();
-      setOpen(false);
-      onSuccess?.();
+  setOpen(false);
+  onSuccess?.();
     } catch (error) {
       toast.error('Có lỗi xảy ra khi tạo thư viện');
       console.error('Error creating library:', error);
