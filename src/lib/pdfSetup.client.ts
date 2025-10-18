@@ -1,3 +1,5 @@
+"use client";
+
 // Thiết lập worker cho pdf.js chỉ trên client
 import { pdfjs } from 'react-pdf';
 
