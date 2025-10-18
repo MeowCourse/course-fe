@@ -2,19 +2,17 @@
 
 import { useEffect, useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchLibraryById } from '@/modules/library/library.thunks';
-import type { FileMetadata } from '../../../modules/library/types';
 import { getMediaFile } from '@/lib/storage.api';
 import { isAdmin } from '@/lib/auth-utils';
 import { AddDocumentDialog } from '@/modules/admin/library/components/AddDocumentDialog';
 import '@/lib/pdfSetup.client';
 import { renderPdfToBlob } from '@/lib/pdf-render';
+import { LibraryDocumentGrid } from '@/modules/library/components/LibraryDocumentGrid';
 // import { useRouter } from 'next/navigation';
 
 export default function LibraryDetailPage() {
@@ -149,38 +147,11 @@ export default function LibraryDetailPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {library.filesMetadata.map((file: FileMetadata, index: number) => {
-          const imageUrl = file.thumbnailId ? imageUrls[file.thumbnailId] : imageUrls[file.id];
-
-          return (
-            <a href={`/library/${library.id}/${file.id}`} key={file.id || index} className="block">
-                <Card className="flex flex-col h-full hover:shadow-lg transition-shadow group cursor-pointer">
-                  <CardHeader>
-                      <CardTitle className="text-sm line-clamp-2 group-hover:text-primary transition-colors">Tài liệu #{index + 1}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex-grow flex flex-col justify-between">
-                    <div className="aspect-video bg-muted rounded-md overflow-hidden flex items-center justify-center mb-4">
-                      {imageUrl && imageUrl !== 'error' ? (
-                        <Image
-                           src={imageUrl}
-                           alt={`Tài liệu ${index + 1}`}
-                           width={300}
-                           height={200}
-                           className="w-full h-full object-cover"
-                         />
-                      ) : (file.thumbnailId || file.mimeType === 'application/pdf') ? (
-                        <p className="text-xs text-muted-foreground">{imageUrl === 'error' ? 'Lỗi ảnh' : 'Đang tải...'}</p>
-                      ) : (
-                        <FileText className="h-8 w-8 text-muted-foreground" />
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-            </a>
-          );
-        })}
-      </div>
+      <LibraryDocumentGrid
+        libraryId={library.id}
+        filesMetadata={library.filesMetadata}
+        imageUrls={imageUrls}
+      />
     </div>
   );
 }
