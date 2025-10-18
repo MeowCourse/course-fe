@@ -13,6 +13,8 @@ import type { FileMetadata } from '../../../modules/library/types';
 import { getMediaFile } from '@/lib/storage.api';
 import { isAdmin } from '@/lib/auth-utils';
 import { AddDocumentDialog } from '@/modules/admin/library/components/AddDocumentDialog';
+import '@/lib/pdfSetup.client';
+import { renderPdfToBlob } from '@/lib/pdf-render';
 // import { useRouter } from 'next/navigation';
 
 export default function LibraryDetailPage() {
@@ -55,6 +57,18 @@ export default function LibraryDetailPage() {
           } catch (error) {
             console.error('Error fetching image:', error);
             newImageUrls[file.thumbnailId] = 'error';
+          }
+        } else if (!file.thumbnailId && file.mimeType === 'application/pdf' && !imageUrls[file.id]) {
+          // Render PDF thumbnail if no thumbnailId exists
+          try {
+            const pdfBlob = await getMediaFile(file.id, 'pdf');
+            const pdfFile = new File([pdfBlob], file.name || 'temp.pdf', { type: 'application/pdf' });
+            const thumbnailBlob = await renderPdfToBlob(pdfFile, 1, { width: 300, height: 200 });
+            const url = URL.createObjectURL(thumbnailBlob);
+            newImageUrls[file.id] = url;
+          } catch (error) {
+            console.error('Error rendering PDF thumbnail:', error);
+            newImageUrls[file.id] = 'error';
           }
         }
       }
@@ -137,7 +151,7 @@ export default function LibraryDetailPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {library.filesMetadata.map((file: FileMetadata, index: number) => {
-          const imageUrl = file.thumbnailId ? imageUrls[file.thumbnailId] : null;
+          const imageUrl = file.thumbnailId ? imageUrls[file.thumbnailId] : imageUrls[file.id];
 
           return (
             <a href={`/library/${library.id}/${file.id}`} key={file.id || index} className="block">
@@ -155,7 +169,7 @@ export default function LibraryDetailPage() {
                            height={200}
                            className="w-full h-full object-cover"
                          />
-                      ) : file.thumbnailId ? (
+                      ) : (file.thumbnailId || file.mimeType === 'application/pdf') ? (
                         <p className="text-xs text-muted-foreground">{imageUrl === 'error' ? 'Lỗi ảnh' : 'Đang tải...'}</p>
                       ) : (
                         <FileText className="h-8 w-8 text-muted-foreground" />
