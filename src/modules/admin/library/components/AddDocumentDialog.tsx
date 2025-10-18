@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Plus, Upload, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { uploadFile } from '@/lib/storage.api';
@@ -35,6 +36,8 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
   const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
   const [isUploadingPdf, setIsUploadingPdf] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
 
   const handleThumbnailChange = async (file: File | undefined) => {
     if (!file) return;
@@ -89,8 +92,8 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
   };
 
   const handleSubmit = async () => {
-    if (!thumbnailFile || !pdfFile) {
-      toast.error('Vui lòng chọn cả thumbnail và file PDF');
+    if (!thumbnailFile || !pdfFile || !title.trim()) {
+      toast.error('Vui lòng điền đầy đủ thông tin');
       return;
     }
 
@@ -122,6 +125,8 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
       setThumbnailFile(null);
       setPdfFile(null);
       setThumbnailPreview(null);
+      setTitle('');
+      setDescription('');
       setOpen(false);
 
       // Add media metadata
@@ -129,6 +134,8 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
         id: libraryId,
         fileId: fileId,
         thumbnailId: thumbnailId,
+        title: title.trim(),
+        description: description.trim() || undefined,
       };
       await dispatch(adminAddMedia(addMediaPayload)).unwrap();
       
@@ -161,6 +168,29 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
         </DialogHeader>
         
         <div className="grid gap-6 py-4">
+          {/* Title */}
+          <div className="space-y-2">
+            <Label htmlFor="title">Tiêu đề *</Label>
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Nhập tiêu đề tài liệu"
+            />
+          </div>
+
+          {/* Description */}
+          <div className="space-y-2">
+            <Label htmlFor="description">Mô tả</Label>
+            <Textarea
+              id="description"
+              value={description}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
+              placeholder="Nhập mô tả tài liệu (tùy chọn)"
+              rows={3}
+            />
+          </div>
+
           {/* Thumbnail Upload */}
           <div className="space-y-2">
             <Label>Thumbnail *</Label>
@@ -284,7 +314,7 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
           </Button>
           <Button 
             onClick={handleSubmit}
-            disabled={isSubmitting || !thumbnailFile || !pdfFile}
+            disabled={isSubmitting || !thumbnailFile || !pdfFile || !title.trim()}
           >
             {isSubmitting ? (
               <>

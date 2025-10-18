@@ -22,6 +22,8 @@ export const AddMediaToLibrarySchema = z.object({
   id: z.string(),
   fileId: z.string(),
   thumbnailId: z.string().optional(),
+  title: z.string(),
+  description: z.string().optional(),
 });
 
 export const UploadMediaToLibrarySchema = z.object({
