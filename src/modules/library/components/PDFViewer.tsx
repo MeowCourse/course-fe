@@ -2,8 +2,8 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Document, Page } from "react-pdf";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
-import { downloadFile } from "@/lib/storage.api";
+import { Download, ZoomIn, ZoomOut } from "lucide-react";
+import { downloadPDFFile } from "@/lib/storage.api";
 import { toast } from "sonner";
 
 interface PDFViewerProps {
@@ -20,7 +20,9 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
   const [error, setError] = useState<string | null>(null);
   const [scale, setScale] = useState(1);
   const containerRef = useRef<HTMLDivElement>(null);
+  const zoomTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Kiểm tra và cập nhật trạng thái loading khi pdfBlob thay đổi
   useEffect(() => {
     if (pdfBlob) {
       setLoading(false);
@@ -28,26 +30,14 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
     }
   }, [pdfBlob]);
 
-  // Fix sau
-  useLayoutEffect(() => {
-    console.log("Calculating scale based on container width");
-    const calculateScale = () => {
-      if (containerRef.current) {
-        const containerWidth = containerRef.current.offsetWidth;
-        // Base scale calculation: aim for 800px width PDF to fit container
-        const baseScale = Math.min(containerWidth / 800, 1.5);
-        setScale(Math.max(baseScale, 0.5)); // Minimum scale of 0.5
-        console.log("Container width:", containerWidth, "Scale set to:", baseScale);
-      }
+  // Dọn dẹp timeout zoom khi component unmount
+  useEffect(() => {
+    return () => {
+      if (zoomTimeoutRef.current) clearTimeout(zoomTimeoutRef.current);
     };
-
-    calculateScale();
-    window.addEventListener('resize', calculateScale);
-    
-    return () => window.removeEventListener('resize', calculateScale);
   }, []);
 
-  // Scroll to current page when it changes
+  // Cuộn đến trang hiện tại khi currentPage thay đổi
   useEffect(() => {
     if (currentPage && containerRef.current) {
       const pageElement = containerRef.current.querySelector(`[data-page-number="${currentPage}"]`);
@@ -57,6 +47,36 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
     }
   }, [currentPage]);
 
+  // Cập nhật inputPage khi currentPage thay đổi
+  useEffect(() => {
+    setInputPage(currentPage.toString());
+  }, [currentPage]);
+
+  // Sử dụng Intersection Observer để phát hiện trang đang hiển thị trong viewport
+  useEffect(() => {
+    if (containerRef.current && numPages) {
+      console.log('Setting up Intersection Observer for container:', containerRef.current);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const pageNumber = parseInt(entry.target.getAttribute('data-page-number') || '1');
+              console.log('Page in view:', pageNumber);
+              setCurrentPage(pageNumber);
+            }
+          });
+        },
+        { root: containerRef.current, threshold: 0.5 }
+      );
+
+      const pages = containerRef.current.querySelectorAll('[data-page-number]');
+      pages.forEach((page) => observer.observe(page));
+
+      return () => observer.disconnect();
+    }
+  }, [numPages]);
+
+  // Xử lý khi tài liệu PDF tải thành công
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     setNumPages(numPages);
     setLoading(false);
@@ -66,12 +86,14 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
     setInputPage("1");
   };
 
+  // Xử lý khi có lỗi tải tài liệu PDF
   const onDocumentLoadError = (error: Error) => {
     console.error("Error loading PDF:", error);
     setError("Không thể tải PDF. Vui lòng thử lại.");
     setLoading(false);
   };
 
+  // Chuyển đến trang cụ thể
   const goToPage = (pageNumber: number) => {
     if (pageNumber >= 1 && numPages && pageNumber <= numPages) {
       setCurrentPage(pageNumber);
@@ -79,10 +101,12 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
     }
   };
 
+  // Xử lý thay đổi giá trị input trang
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputPage(e.target.value);
   };
 
+  // Xử lý khi nhấn nút chuyển trang
   const handleGoToPage = () => {
     const page = parseInt(inputPage);
     if (!isNaN(page)) {
@@ -90,12 +114,14 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
     }
   };
 
+  // Xử lý khi nhấn Enter trong input
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       handleGoToPage();
     }
   };
 
+  // Xử lý tải xuống tài liệu
   const handleDownload = async () => {
     if (!fileId) {
       toast.error('Không thể tải file này');
@@ -103,20 +129,27 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
     }
 
     try {
-      const blob = await downloadFile(fileId);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName || `document-${fileId}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      await downloadPDFFile(fileId, fileName);
       toast.success('Tài liệu đã được tải xuống');
     } catch (error) {
-      console.error('Error downloading file:', error);
       toast.error('Không thể tải tài liệu');
     }
+  };
+
+  // Xử lý phóng to tài liệu
+  const handleZoomIn = () => {
+    if (zoomTimeoutRef.current) clearTimeout(zoomTimeoutRef.current);
+    zoomTimeoutRef.current = setTimeout(() => {
+      setScale(prev => Math.min(prev + 0.1, 1.5));
+    }, 200);
+  };
+
+  // Xử lý thu nhỏ tài liệu
+  const handleZoomOut = () => {
+    if (zoomTimeoutRef.current) clearTimeout(zoomTimeoutRef.current);
+    zoomTimeoutRef.current = setTimeout(() => {
+      setScale(prev => Math.max(prev - 0.1, 0.5));
+    }, 200);
   };
 
   if (loading) {
@@ -160,6 +193,12 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
             />
             <span className="text-sm">/ {numPages}</span>
           </div>
+          <Button onClick={handleZoomOut} variant="outline" size="sm">
+            <ZoomOut className="h-4 w-4" />
+          </Button>
+          <Button onClick={handleZoomIn} variant="outline" size="sm">
+            <ZoomIn className="h-4 w-4" />
+          </Button>
           {fileId && (
             <Button onClick={handleDownload} variant="outline" size="sm">
               <Download className="h-4 w-4 mr-2" />

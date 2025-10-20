@@ -68,6 +68,23 @@ export const downloadFile = async (id: string): Promise<Blob> => {
   return response.data;
 };
 
+export const downloadPDFFile = async (fileId: string, fileName?: string) => {
+  try {
+    const blob = await getMediaFile(fileId, 'pdf');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName || `document-${fileId}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('Error downloading PDF:', error);
+    throw error;
+  }
+};
+
 export const deleteFile = async (id: string): Promise<void> => {
   await axiosInstance.delete(`/storage/delete/${id}`);
 };
