@@ -13,9 +13,11 @@ interface PDFViewerProps {
 
 const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
   const [numPages, setNumPages] = useState<number | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // Kiểm tra và cập nhật trạng thái loading khi pdfBlob thay đổi
   useEffect(() => {
@@ -25,11 +27,36 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
     }
   }, [pdfBlob]);
 
+  // Sử dụng Intersection Observer để phát hiện trang đang hiển thị trong viewport
+  useEffect(() => {
+    if (containerRef.current && numPages) {
+      console.log('Setting up Intersection Observer for container:', containerRef.current);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const pageNumber = parseInt(entry.target.getAttribute('data-page-number') || '1');
+              console.log('Page in view:', pageNumber);
+              setCurrentPage(pageNumber);
+            }
+          });
+        },
+        { root: containerRef.current, threshold: 0.5 }
+      );
+
+      const pages = pageRefs.current.filter(ref => ref !== null);
+      pages.forEach((page) => observer.observe(page));
+
+      return () => observer.disconnect();
+    }
+  }, [numPages]);
+
   // Xử lý khi tài liệu PDF tải thành công
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     setNumPages(numPages);
     setLoading(false);
     setError(null);
+    setCurrentPage(1);
   };
 
   // Xử lý khi có lỗi tải tài liệu PDF
@@ -101,7 +128,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
             className="h-full flex flex-col items-center space-y-4 p-4"
           >
             {Array.from({ length: numPages || 0 }, (_, index) => (
-              <div key={`page_${index + 1}`} data-page-number={index + 1}>
+              <div key={`page_${index + 1}`} data-page-number={index + 1} ref={(el) => { pageRefs.current[index] = el; }}>
                 <Page
                   pageNumber={index + 1}
                   scale={1}
