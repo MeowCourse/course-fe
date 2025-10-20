@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Document, Page } from "react-pdf";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { downloadPDFFile } from "@/lib/storage.api";
@@ -14,6 +15,7 @@ interface PDFViewerProps {
 const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
   const [numPages, setNumPages] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [inputPage, setInputPage] = useState("1");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -51,12 +53,18 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
     }
   }, [numPages]);
 
+  // Cập nhật inputPage khi currentPage thay đổi
+  useEffect(() => {
+    setInputPage(currentPage.toString());
+  }, [currentPage]);
+
   // Xử lý khi tài liệu PDF tải thành công
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     setNumPages(numPages);
     setLoading(false);
     setError(null);
     setCurrentPage(1);
+    setInputPage("1");
   };
 
   // Xử lý khi có lỗi tải tài liệu PDF
@@ -78,6 +86,25 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
       toast.success('Tài liệu đã được tải xuống');
     } catch (error) {
       toast.error('Không thể tải tài liệu');
+    }
+  };
+
+  // Xử lý thay đổi giá trị input trang
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputPage(e.target.value);
+  };
+
+  // Xử lý khi nhấn Enter trong input
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      const page = parseInt(inputPage);
+      if (!isNaN(page) && page >= 1 && numPages && page <= numPages) {
+        setCurrentPage(page);
+        const pageElement = pageRefs.current[page - 1];
+        if (pageElement) {
+          pageElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
     }
   };
 
@@ -106,15 +133,29 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
   return (
     <div className="pdf-viewer w-full h-full flex flex-col">
       {/* Page navigation - input only */}
-      <div className="mb-4 flex items-center justify-center flex-shrink-0">
-        <div className="flex items-center space-x-4">
-          {fileId && (
-            <Button onClick={handleDownload} variant="outline" size="sm">
-              <Download className="h-4 w-4 mr-2" />
-              Tải xuống
-            </Button>
-          )}
+      <div className="m-2 flex items-center justify-between flex-shrink-0 px-16">
+        <div className="flex-1 flex justify-center">
+          <div className="flex items-center space-x-2">
+            <span className="text-sm">Trang</span>
+            <Input
+              type="number"
+              min="1"
+              max={numPages || 1}
+              value={inputPage}
+              onChange={handleInputChange}
+              onKeyPress={handleKeyPress}
+              className="w-16 text-center [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield]"
+              placeholder="1"
+            />
+            <span className="text-sm">/ {numPages}</span>
+          </div>
         </div>
+        {fileId && (
+          <Button onClick={handleDownload} variant="outline" size="sm">
+            <Download className="h-4 w-4 mr-2" />
+            Tải xuống
+          </Button>
+        )}
       </div>
 
       <div className="border rounded overflow-auto flex-1 flex justify-center" ref={containerRef}>
