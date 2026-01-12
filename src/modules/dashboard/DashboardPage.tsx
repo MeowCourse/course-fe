@@ -1,14 +1,18 @@
 "use client";
 
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { BookOpen, LineChart, PlayCircle, Users } from "lucide-react";
 
 import { StatCard } from "@/modules/dashboard/components/StatCard";
 import { CourseItem } from "@/modules/dashboard/components/CourseItem";
+import { CourseListItem } from "@/modules/dashboard/components/CourseListItem";
 import { QuickLinks } from "@/modules/dashboard/components/QuickLinks";
 import { type Course, type Stat } from "@/modules/dashboard/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getCourses, Course as APICourse } from "@/modules/admin/course/course.api";
 
 const stats: Stat[] = [
   {
@@ -69,6 +73,37 @@ const courses: Course[] = [
 ];
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const [courses, setCourses] = useState<APICourse[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchCourses = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await getCourses({
+        mode: 'offset',
+        page: 1,
+        limit: 20
+      });
+      
+      // Only show public courses for user dashboard
+      const publicCourses = response.data.filter(course => course.isPublic);
+      setCourses(publicCourses);
+    } catch (error) {
+      console.error("Failed to fetch courses:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCourses();
+  }, [fetchCourses]);
+
+  const handleViewCourse = (courseId: string) => {
+    router.push(`/courses/${courseId}`);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-6">
@@ -92,13 +127,31 @@ export default function DashboardPage() {
           <div className="grid gap-4 lg:col-span-2">
             <Card>
               <CardHeader>
-              <CardTitle className="text-base">Khóa học đang học</CardTitle>
+                <CardTitle className="text-base">Khóa học có sẵn</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-center text-muted-foreground py-8">
-                Bạn chưa bắt đầu học khoá nào.<br />
-                Hãy bắt đầu học ngay!
-                </div>
+                {loading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-28 w-full" />
+                    ))}
+                  </div>
+                ) : courses.length > 0 ? (
+                  <div className="space-y-3">
+                    {courses.map((course) => (
+                      <CourseListItem 
+                        key={course.id} 
+                        course={course}
+                        onClick={handleViewCourse}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center text-muted-foreground py-8">
+                    Chưa có khóa học nào.<br />
+                    Vui lòng quay lại sau!
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
