@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Clock, Video, ExternalLink } from "lucide-react";
-import { getCourseById, Course as APICourse, LessonMetadata } from "@/modules/admin/course/course.api";
+import { getCourseById, getLesson, Course as APICourse, LessonMetadata } from "@/modules/admin/course/course.api";
 
 export default function LessonDetailPage() {
   const params = useParams();
@@ -19,33 +19,38 @@ export default function LessonDetailPage() {
   const [lesson, setLesson] = useState<LessonMetadata | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchLessonDetail();
-  }, [courseId, lessonId]);
-
-  const fetchLessonDetail = async () => {
+  const fetchLessonDetail = useCallback(async () => {
     try {
       setLoading(true);
       const courseData = await getCourseById(courseId);
       setCourse(courseData);
       
-      // Find the lesson in all chapters
-      let foundLesson: LessonMetadata | null = null;
+      // Find the chapter and lesson to get their order values
+      let foundChapterId: string | number | null = null;
+      let foundLessonOrder: string | number | null = null;
       for (const chapter of courseData.chapters || []) {
         const lessonMatch = chapter.lessonMetadata?.find(l => l.mediaId === lessonId);
         if (lessonMatch) {
-          foundLesson = lessonMatch;
+          foundChapterId = chapter.order || 0;
+          foundLessonOrder = lessonMatch.order || 0;
           break;
         }
       }
       
-      setLesson(foundLesson);
+      if (foundChapterId !== null && foundLessonOrder !== null) {
+        const lessonData = await getLesson(courseId, foundChapterId, foundLessonOrder);
+        setLesson(lessonData);
+      }
     } catch (error) {
       console.error("Failed to fetch lesson details:", error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [courseId, lessonId]);
+
+  useEffect(() => {
+    fetchLessonDetail();
+  }, [fetchLessonDetail]);
 
   const getYouTubeEmbedUrl = (url: string) => {
     if (!url) return null;

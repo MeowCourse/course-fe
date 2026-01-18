@@ -87,6 +87,24 @@ export interface CreateCourseRequest {
   chapters?: Chapter[];
 }
 
+// Update Session/Chapter Request
+export interface UpdateSessionRequest {
+  title: string;
+  description: string;
+  order: number;
+}
+
+// Create Lesson Request
+export interface CreateLessonRequest {
+  title: string;
+  order: number;
+  mediaId: string;
+  duration: number;
+  mediaType: string;
+  mediaSource: string;
+  youtubeUrl?: string;
+}
+
 // Get all courses with pagination
 export const getCourses = async (params?: GetCoursesParams): Promise<GetCoursesResponse> => {
   const response = await axiosInstance.get('/courses', {
@@ -122,3 +140,87 @@ export const updateCourse = async (id: string, data: Partial<CreateCourseRequest
 export const deleteCourse = async (id: string): Promise<void> => {
   await axiosInstance.delete(`/courses/${id}`);
 };
+
+// Update session/chapter of a course
+export const updateSession = async (
+  courseId: string,
+  chapterId: string | number,
+  data: UpdateSessionRequest
+): Promise<Chapter> => {
+  const response = await axiosInstance.put(
+    `/courses/${courseId}/chapters/${chapterId}`,
+    data
+  );
+  return response.data;
+};
+
+// Delete session/chapter of a course
+export const deleteSession = async (
+  courseId: string,
+  chapterId: string | number
+): Promise<void> => {
+  await axiosInstance.delete(`/courses/${courseId}/chapters/${chapterId}`);
+};
+
+// Create session/chapter for a course
+export const createSession = async (
+  courseId: string,
+  data: UpdateSessionRequest
+): Promise<Chapter> => {
+  const response = await axiosInstance.post(
+    `/courses/${courseId}/chapters`,
+    data
+  );
+  return response.data;
+};
+
+// Create lesson for a chapter
+export const createLesson = async (
+  courseId: string,
+  chapterId: string | number,
+  data: CreateLessonRequest
+): Promise<LessonMetadata> => {
+  const response = await axiosInstance.post(
+    `/courses/${courseId}/chapters/${chapterId}/lessons`,
+    data
+  );
+  return response.data;
+};
+
+// Update lesson for a chapter
+export const updateLesson = async (
+  courseId: string,
+  chapterId: string | number,
+  lessonId: string | number,
+  data: CreateLessonRequest
+): Promise<LessonMetadata> => {
+  const response = await axiosInstance.put(
+    `/courses/${courseId}/chapters/${chapterId}/lessons/${lessonId}`,
+    data
+  );
+  return response.data;
+};
+
+// Delete lesson for a chapter
+export const deleteLesson = async (
+  courseId: string,
+  chapterId: string | number,
+  lessonId: string | number
+): Promise<void> => {
+  await axiosInstance.delete(
+    `/courses/${courseId}/chapters/${chapterId}/lessons/${lessonId}`
+  );
+};
+
+// Get lesson by ID
+export const getLesson = async (
+  courseId: string,
+  chapterId: string | number,
+  lessonId: string | number
+): Promise<LessonMetadata> => {
+  const response = await axiosInstance.get(
+    `/courses/${courseId}/chapters/${chapterId}/lessons/${lessonId}`
+  );
+  return response.data;
+};
+

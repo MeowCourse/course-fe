@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Clock, Video, ExternalLink } from "lucide-react";
-import { getCourseById, Course as APICourse, LessonMetadata } from "@/modules/admin/course/course.api";
+import { getCourseById, getLesson, Course as APICourse, LessonMetadata } from "@/modules/admin/course/course.api";
 
 export default function UserLessonDetailPage() {
   const params = useParams();
@@ -15,37 +15,34 @@ export default function UserLessonDetailPage() {
   const courseId = params.id as string;
   const lessonId = params.lessonId as string;
   
+  // Parse lessonId in format "chapterOrder-lessonOrder"
+  const [chapterOrder, lessonOrder] = lessonId?.split('-').map(Number) || [null, null];
+  
   const [course, setCourse] = useState<APICourse | null>(null);
   const [lesson, setLesson] = useState<LessonMetadata | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchLessonDetail();
-  }, [courseId, lessonId]);
-
-  const fetchLessonDetail = async () => {
+  const fetchLessonDetail = useCallback(async () => {
     try {
       setLoading(true);
       const courseData = await getCourseById(courseId);
       setCourse(courseData);
       
-      // Find the lesson in all chapters
-      let foundLesson: LessonMetadata | null = null;
-      for (const chapter of courseData.chapters || []) {
-        const lessonMatch = chapter.lessonMetadata?.find(l => l.mediaId === lessonId);
-        if (lessonMatch) {
-          foundLesson = lessonMatch;
-          break;
-        }
+      // If we have valid chapter and lesson orders, call getLesson directly
+      if (chapterOrder !== null && lessonOrder !== null) {
+        const lessonData = await getLesson(courseId, chapterOrder, lessonOrder);
+        setLesson(lessonData);
       }
-      
-      setLesson(foundLesson);
     } catch (error) {
       console.error("Failed to fetch lesson details:", error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [courseId, chapterOrder, lessonOrder]);
+
+  useEffect(() => {
+    fetchLessonDetail();
+  }, [fetchLessonDetail]);
 
   const getYouTubeEmbedUrl = (url: string) => {
     if (!url) return null;
@@ -134,7 +131,7 @@ export default function UserLessonDetailPage() {
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <Video className="h-16 w-16 text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">Không có video cho bài học này</p>
+              <p className="text-muted-foreground">Bạn chưa đăng kí khóa học để xem được video này.</p>
               {lesson.youtubeUrl && (
                 <a 
                   href={lesson.youtubeUrl} 
@@ -177,13 +174,6 @@ export default function UserLessonDetailPage() {
                 </Badge>
               </div>
             </div>
-
-            {lesson.mediaSource && (
-              <div>
-                <h3 className="font-semibold mb-2">Nguồn</h3>
-                <p className="text-muted-foreground">{lesson.mediaSource}</p>
-              </div>
-            )}
           </CardContent>
         </Card>
 

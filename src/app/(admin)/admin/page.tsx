@@ -30,7 +30,7 @@ export default function AdminHomePage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Bảng điều khiển Admin</h1>
         <p className="text-muted-foreground">
-          Chào mừng bạn đến với trang quản trị MeowCourse
+          Chào mừng bạn đến với trang quản trị ITMC Courses.
         </p>
       </div>
 

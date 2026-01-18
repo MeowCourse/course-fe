@@ -1,9 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { type Stat } from "@/modules/dashboard/types";
 
-export function StatCard({ label, value, delta, icon }: Stat) {
-  const isUp = (delta?.value ?? 0) >= 0;
-  const deltaText = delta ? `${isUp ? "+" : ""}${delta.value}%` : undefined;
+export function StatCard({ label, value, icon }: Stat) {
   return (
     <Card className="group">
       <CardHeader className="flex flex-row items-center justify-between space-y-0">

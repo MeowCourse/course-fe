@@ -14,7 +14,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
     const token = localStorage.getItem("accessToken");
 
-    const publicPaths = ["/login"]; // Các route không cần đăng nhập
+    const publicPaths = ["/login", "/register"]; // Các route không cần đăng nhập
     const isPublic = publicPaths.includes(pathname || "");
 
     if (!token && !isPublic) {

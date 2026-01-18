@@ -17,6 +17,20 @@ export function CourseListItem({ course, onClick }: CourseListItemProps) {
   const totalDuration = course.chapters?.reduce((total, chapter) => 
     total + (chapter.totalDuration || 0), 0) || 0;
 
+  // Generate gradient based on course ID (for consistent colors)
+  const getGradient = (id: string) => {
+    const gradients = [
+      "from-blue-500 to-cyan-500",
+      "from-purple-500 to-pink-500",
+      "from-orange-500 to-red-500",
+      "from-green-500 to-teal-500",
+      "from-indigo-500 to-blue-500",
+      "from-rose-500 to-orange-500",
+    ];
+    const index = id.charCodeAt(0) % gradients.length;
+    return gradients[index];
+  };
+
   return (
     <Card 
       className="cursor-pointer hover:shadow-md transition-shadow"
@@ -24,18 +38,14 @@ export function CourseListItem({ course, onClick }: CourseListItemProps) {
     >
       <CardContent className="p-4">
         <div className="flex gap-4">
-          {/* Thumbnail */}
+          {/* Thumbnail with Gradient */}
           <div className="flex-shrink-0">
-            <div className="w-24 h-24 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
-              {course.thumbnailId ? (
-                <img 
-                  src={`/api/storage/${course.thumbnailId}`} 
-                  alt={course.title}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <BookOpen className="h-8 w-8 text-muted-foreground" />
-              )}
+            <div className={`w-24 h-24 bg-gradient-to-br ${getGradient(course.id)} rounded-lg flex items-center justify-center overflow-hidden`}>
+              <div className="text-center px-2">
+                <p className="text-white font-semibold text-xs line-clamp-3 break-words">
+                  {course.title}
+                </p>
+              </div>
             </div>
           </div>
 

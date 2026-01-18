@@ -5,12 +5,10 @@ import { useRouter } from "next/navigation";
 import { BookOpen, LineChart, PlayCircle, Users } from "lucide-react";
 
 import { StatCard } from "@/modules/dashboard/components/StatCard";
-import { CourseItem } from "@/modules/dashboard/components/CourseItem";
 import { CourseListItem } from "@/modules/dashboard/components/CourseListItem";
 import { QuickLinks } from "@/modules/dashboard/components/QuickLinks";
 import { type Course, type Stat } from "@/modules/dashboard/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCourses, Course as APICourse } from "@/modules/admin/course/course.api";
 

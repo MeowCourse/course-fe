@@ -21,8 +21,8 @@ export function DashboardHeader() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
         <Link href="/" className="flex items-center gap-2 text-base font-semibold">
-          <Image src="/logo.png" alt="MeowCourse Logo" width={32} height={32} className="h-8 w-8 rounded-full" />
-          MeowCourse
+          <Image src="/logo.jpg" alt="ITMC Courses Logo" width={32} height={32} className="h-8 w-8 rounded-full" />
+          ITMC COURSES
         </Link>
 
         <div className="flex-1 flex justify-center">

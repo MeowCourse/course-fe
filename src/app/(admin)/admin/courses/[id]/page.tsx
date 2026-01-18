@@ -2,12 +2,34 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, BookOpen, Clock, Users, Star, Eye } from "lucide-react";
-import { getCourseById, Course as APICourse } from "@/modules/admin/course/course.api";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { ArrowLeft, BookOpen, Clock, Users, Star, Edit2, Trash2, Plus } from "lucide-react";
+import { getCourseById, updateSession, deleteSession, createSession, createLesson, updateLesson, deleteLesson, Course as APICourse, Chapter, LessonMetadata } from "@/modules/admin/course/course.api";
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -16,6 +38,35 @@ export default function CourseDetailPage() {
   
   const [course, setCourse] = useState<APICourse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isEditSessionOpen, setIsEditSessionOpen] = useState(false);
+  const [isCreateSessionOpen, setIsCreateSessionOpen] = useState(false);
+  const [isDeleteSessionOpen, setIsDeleteSessionOpen] = useState(false);
+  const [isCreateLessonOpen, setIsCreateLessonOpen] = useState(false);
+  const [isEditLessonOpen, setIsEditLessonOpen] = useState(false);
+  const [isDeleteLessonOpen, setIsDeleteLessonOpen] = useState(false);
+  const [selectedSession, setSelectedSession] = useState<{ chapter: Chapter } | null>(null);
+  const [selectedLesson, setSelectedLesson] = useState<{ chapter: Chapter; lesson: LessonMetadata } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const form = useForm({
+    defaultValues: {
+      title: "",
+      description: "",
+      order: 0,
+    }
+  });
+
+  const lessonForm = useForm({
+    defaultValues: {
+      title: "",
+      mediaId: "",
+      duration: 0,
+      mediaType: "video",
+      mediaSource: "youtube_link",
+      youtubeUrl: "",
+      order: 0,
+    }
+  });
 
   useEffect(() => {
     fetchCourseDetail();
@@ -30,6 +81,203 @@ export default function CourseDetailPage() {
       console.error("Failed to fetch course details:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleEditSession = (chapter: Chapter) => {
+    setSelectedSession({ chapter });
+    form.reset({
+      title: chapter.title,
+      description: chapter.description,
+      order: chapter.order,
+    });
+    setIsEditSessionOpen(true);
+  };
+
+  const handleDeleteSessionClick = (chapter: Chapter) => {
+    setSelectedSession({ chapter });
+    setIsDeleteSessionOpen(true);
+  };
+
+  const onSubmitSession = async (data: { title: string; description: string; order: number }) => {
+    if (!selectedSession) return;
+    
+    try {
+      setIsSubmitting(true);
+      await updateSession(courseId, selectedSession.chapter.order, {
+        title: data.title,
+        description: data.description,
+        order: data.order,
+      });
+      
+      // Refresh course data
+      await fetchCourseDetail();
+      setIsEditSessionOpen(false);
+      setSelectedSession(null);
+      form.reset();
+    } catch (error) {
+      console.error("Failed to update session:", error);
+      alert("Không thể cập nhật chương. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const onConfirmDeleteSession = async () => {
+    if (!selectedSession) return;
+    
+    try {
+      setIsSubmitting(true);
+      await deleteSession(courseId, selectedSession.chapter.order);
+      
+      // Refresh course data
+      await fetchCourseDetail();
+      setIsDeleteSessionOpen(false);
+      setSelectedSession(null);
+    } catch (error) {
+      console.error("Failed to delete session:", error);
+      alert("Không thể xóa chương. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleOpenCreateSession = () => {
+    form.reset({
+      title: "",
+      description: "",
+      order: (course?.chapters?.length || 0),
+    });
+    setIsCreateSessionOpen(true);
+  };
+
+  const onSubmitCreateSession = async (data: { title: string; description: string; order: number }) => {
+    try {
+      setIsSubmitting(true);
+      await createSession(courseId, {
+        title: data.title,
+        description: data.description,
+        order: data.order,
+      });
+      
+      // Refresh course data
+      await fetchCourseDetail();
+      setIsCreateSessionOpen(false);
+      form.reset();
+    } catch (error) {
+      console.error("Failed to create session:", error);
+      alert("Không thể tạo chương. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Lesson handlers
+  const handleCreateLesson = (chapter: Chapter) => {
+    setSelectedLesson({ chapter, lesson: {} as LessonMetadata });
+    lessonForm.reset({
+      title: "",
+      mediaId: "",
+      duration: 0,
+      mediaType: "video",
+      mediaSource: "youtube_link",
+      youtubeUrl: "",
+      order: chapter.lessonMetadata?.length || 0,
+    });
+    setIsCreateLessonOpen(true);
+  };
+
+  const handleEditLesson = (chapter: Chapter, lesson: LessonMetadata) => {
+    setSelectedLesson({ chapter, lesson });
+    lessonForm.reset({
+      title: lesson.title,
+      mediaId: lesson.mediaId,
+      duration: lesson.duration,
+      mediaType: lesson.mediaType,
+      mediaSource: lesson.mediaSource,
+      youtubeUrl: lesson.youtubeUrl,
+      order: lesson.order,
+    });
+    setIsEditLessonOpen(true);
+  };
+
+  const handleDeleteLesson = (chapter: Chapter, lesson: LessonMetadata) => {
+    setSelectedLesson({ chapter, lesson });
+    setIsDeleteLessonOpen(true);
+  };
+
+  const onSubmitCreateLesson = async (data: { title: string; mediaId: string; duration: number; mediaType: string; mediaSource: string; youtubeUrl: string; order: number }) => {
+    if (!selectedLesson?.chapter) return;
+    
+    try {
+      setIsSubmitting(true);
+      await createLesson(courseId, selectedLesson.chapter.order, {
+        title: data.title,
+        mediaId: data.mediaId,
+        duration: parseInt(data.duration.toString()),
+        mediaType: data.mediaType,
+        mediaSource: data.mediaSource,
+        youtubeUrl: data.youtubeUrl,
+        order: parseInt(data.order.toString()),
+      });
+      
+      // Refresh course data
+      await fetchCourseDetail();
+      setIsCreateLessonOpen(false);
+      setSelectedLesson(null);
+      lessonForm.reset();
+    } catch (error) {
+      console.error("Failed to create lesson:", error);
+      alert("Không thể tạo bài học. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const onSubmitEditLesson = async (data: { title: string; mediaId: string; duration: number; mediaType: string; mediaSource: string; youtubeUrl: string; order: number }) => {
+    if (!selectedLesson?.chapter || !selectedLesson?.lesson) return;
+    
+    try {
+      setIsSubmitting(true);
+      await updateLesson(courseId, selectedLesson.chapter.order, selectedLesson.lesson.order, {
+        title: data.title,
+        mediaId: data.mediaId,
+        duration: parseInt(data.duration.toString()),
+        mediaType: data.mediaType,
+        mediaSource: data.mediaSource,
+        youtubeUrl: data.youtubeUrl,
+        order: parseInt(data.order.toString()),
+      });
+      
+      // Refresh course data
+      await fetchCourseDetail();
+      setIsEditLessonOpen(false);
+      setSelectedLesson(null);
+      lessonForm.reset();
+    } catch (error) {
+      console.error("Failed to update lesson:", error);
+      alert("Không thể cập nhật bài học. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const onConfirmDeleteLesson = async () => {
+    if (!selectedLesson?.chapter || !selectedLesson?.lesson) return;
+    
+    try {
+      setIsSubmitting(true);
+      await deleteLesson(courseId, selectedLesson.chapter.order, selectedLesson.lesson.order);
+      
+      // Refresh course data
+      await fetchCourseDetail();
+      setIsDeleteLessonOpen(false);
+      setSelectedLesson(null);
+    } catch (error) {
+      console.error("Failed to delete lesson:", error);
+      alert("Không thể xóa bài học. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -153,11 +401,17 @@ export default function CourseDetailPage() {
 
       {/* Chapters and Lessons */}
       <Card>
-        <CardHeader>
-          <CardTitle>Nội dung khóa học</CardTitle>
-          <CardDescription>
-            {course.chapters?.length || 0} chương • {totalLessons} bài học
-          </CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Nội dung khóa học</CardTitle>
+            <CardDescription>
+              {course.chapters?.length || 0} chương • {totalLessons} bài học
+            </CardDescription>
+          </div>
+          <Button onClick={handleOpenCreateSession} size="sm" className="gap-2">
+            <Plus className="h-4 w-4" />
+            Thêm chương
+          </Button>
         </CardHeader>
         <CardContent>
           {course.chapters && course.chapters.length > 0 ? (
@@ -175,25 +429,41 @@ export default function CourseDetailPage() {
                           {chapter.description}
                         </p>
                       </div>
-                      <Badge variant="outline">
-                        {chapter.lessonMetadata?.length || 0} bài học
-                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline">
+                          {chapter.lessonMetadata?.length || 0} bài học
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEditSession(chapter)}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                          onClick={() => handleDeleteSessionClick(chapter)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
                     
-                    {chapter.lessonMetadata && chapter.lessonMetadata.length > 0 && (
+                    {chapter.lessonMetadata  && (
                       <div className="space-y-2 ml-4">
                         {chapter.lessonMetadata
                           .sort((a, b) => a.order - b.order)
                           .map((lesson, lessonIndex) => (
                             <div 
                               key={lessonIndex} 
-                              className="flex items-center gap-3 p-3 rounded-md bg-muted/50 hover:bg-muted transition-colors cursor-pointer"
-                              onClick={() => router.push(`/admin/courses/${courseId}/lessons/${lesson.mediaId}`)}
+                              className="flex items-center gap-3 p-3 rounded-md bg-muted/50 hover:bg-muted transition-colors"
                             >
-                              <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-medium">
+                              <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-medium cursor-pointer" onClick={() => router.push(`/admin/courses/${courseId}/lessons/${lesson.mediaId}`)}>
                                 {lesson.order + 1}
                               </div>
-                              <div className="flex-1">
+                              <div className="flex-1 cursor-pointer" onClick={() => router.push(`/admin/courses/${courseId}/lessons/${lesson.mediaId}`)}>
                                 <p className="font-medium">{lesson.title}</p>
                                 <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
                                   <span className="flex items-center gap-1">
@@ -212,8 +482,40 @@ export default function CourseDetailPage() {
                                   )}
                                 </div>
                               </div>
+                              <div className="flex items-center gap-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditLesson(chapter, lesson);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteLesson(chapter, lesson);
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
                             </div>
                           ))}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full mt-2 gap-2"
+                          onClick={() => handleCreateLesson(chapter)}
+                        >
+                          <Plus className="h-4 w-4" />
+                          Thêm bài học
+                        </Button>
                       </div>
                     )}
                   </div>
@@ -227,6 +529,426 @@ export default function CourseDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Edit Session Dialog */}
+      <Dialog open={isEditSessionOpen} onOpenChange={setIsEditSessionOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Chỉnh sửa chương</DialogTitle>
+            <DialogDescription>
+              Cập nhật thông tin của chương này
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={form.handleSubmit(onSubmitSession)} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="title">Tiêu đề</Label>
+              <Input
+                id="title"
+                placeholder="Tiêu đề chương"
+                {...form.register("title", { required: "Tiêu đề là bắt buộc" })}
+              />
+              {form.formState.errors.title && (
+                <p className="text-sm text-red-500">{form.formState.errors.title.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="description">Mô tả</Label>
+              <Textarea
+                id="description"
+                placeholder="Mô tả chương"
+                rows={4}
+                {...form.register("description", { required: "Mô tả là bắt buộc" })}
+              />
+              {form.formState.errors.description && (
+                <p className="text-sm text-red-500">{form.formState.errors.description.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="order">Thứ tự</Label>
+              <Input
+                id="order"
+                type="number"
+                min="0"
+                placeholder="Thứ tự chương"
+                {...form.register("order", { 
+                  required: "Thứ tự là bắt buộc",
+                  valueAsNumber: true 
+                })}
+              />
+              {form.formState.errors.order && (
+                <p className="text-sm text-red-500">{form.formState.errors.order.message}</p>
+              )}
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEditSessionOpen(false)}
+                disabled={isSubmitting}
+              >
+                Hủy
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Đang cập nhật..." : "Cập nhật"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Session Alert Dialog */}
+      <AlertDialog open={isDeleteSessionOpen} onOpenChange={setIsDeleteSessionOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xóa chương</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn có chắc chắn muốn xóa chương &quot;{selectedSession?.chapter.title}&quot; không? 
+              Hành động này không thể được hoàn tác.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>Hủy</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={onConfirmDeleteSession}
+              disabled={isSubmitting}
+              className="bg-red-500 hover:bg-red-600"
+            >
+              {isSubmitting ? "Đang xóa..." : "Xóa"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Create Session Dialog */}
+      <Dialog open={isCreateSessionOpen} onOpenChange={setIsCreateSessionOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Tạo chương mới</DialogTitle>
+            <DialogDescription>
+              Thêm một chương mới vào khóa học
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={form.handleSubmit(onSubmitCreateSession)} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="create-title">Tiêu đề</Label>
+              <Input
+                id="create-title"
+                placeholder="Tiêu đề chương"
+                {...form.register("title", { required: "Tiêu đề là bắt buộc" })}
+              />
+              {form.formState.errors.title && (
+                <p className="text-sm text-red-500">{form.formState.errors.title.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="create-description">Mô tả</Label>
+              <Textarea
+                id="create-description"
+                placeholder="Mô tả chương"
+                rows={4}
+                {...form.register("description", { required: "Mô tả là bắt buộc" })}
+              />
+              {form.formState.errors.description && (
+                <p className="text-sm text-red-500">{form.formState.errors.description.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="create-order">Thứ tự</Label>
+              <Input
+                id="create-order"
+                type="number"
+                min="0"
+                placeholder="Thứ tự chương"
+                {...form.register("order", { 
+                  required: "Thứ tự là bắt buộc",
+                  valueAsNumber: true 
+                })}
+              />
+              {form.formState.errors.order && (
+                <p className="text-sm text-red-500">{form.formState.errors.order.message}</p>
+              )}
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsCreateSessionOpen(false)}
+                disabled={isSubmitting}
+              >
+                Hủy
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Đang tạo..." : "Tạo chương"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Lesson Dialog */}
+      <Dialog open={isCreateLessonOpen} onOpenChange={setIsCreateLessonOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Tạo bài học mới</DialogTitle>
+            <DialogDescription>
+              Thêm một bài học mới vào chương
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={lessonForm.handleSubmit(onSubmitCreateLesson)} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="lesson-title">Tiêu đề</Label>
+              <Input
+                id="lesson-title"
+                placeholder="Tiêu đề bài học"
+                {...lessonForm.register("title", { required: "Tiêu đề là bắt buộc" })}
+              />
+              {lessonForm.formState.errors.title && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.title.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lesson-mediaId">Media ID</Label>
+              <Input
+                id="lesson-mediaId"
+                placeholder="ID media (YouTube video ID)"
+                {...lessonForm.register("mediaId", { required: "Media ID là bắt buộc" })}
+              />
+              {lessonForm.formState.errors.mediaId && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaId.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lesson-youtubeUrl">YouTube URL</Label>
+              <Input
+                id="lesson-youtubeUrl"
+                placeholder="https://www.youtube.com/watch?v=..."
+                {...lessonForm.register("youtubeUrl")}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lesson-duration">Thời lượng (giây)</Label>
+              <Input
+                id="lesson-duration"
+                type="number"
+                placeholder="Thời lượng bài học (tính bằng giây)"
+                {...lessonForm.register("duration", { 
+                  required: "Thời lượng là bắt buộc",
+                  valueAsNumber: true 
+                })}
+              />
+              {lessonForm.formState.errors.duration && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.duration.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lesson-mediaType">Loại media</Label>
+              <Input
+                id="lesson-mediaType"
+                placeholder="video, audio, document..."
+                {...lessonForm.register("mediaType", { required: "Loại media là bắt buộc" })}
+              />
+              {lessonForm.formState.errors.mediaType && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaType.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lesson-mediaSource">Nguồn media</Label>
+              <Input
+                id="lesson-mediaSource"
+                placeholder="youtube_link, vimeo, self-hosted..."
+                {...lessonForm.register("mediaSource", { required: "Nguồn media là bắt buộc" })}
+              />
+              {lessonForm.formState.errors.mediaSource && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaSource.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lesson-order">Thứ tự</Label>
+              <Input
+                id="lesson-order"
+                type="number"
+                placeholder="Thứ tự bài học"
+                {...lessonForm.register("order", { 
+                  required: "Thứ tự là bắt buộc",
+                  valueAsNumber: true 
+                })}
+              />
+              {lessonForm.formState.errors.order && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.order.message}</p>
+              )}
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsCreateLessonOpen(false)}
+                disabled={isSubmitting}
+              >
+                Hủy
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Đang tạo..." : "Tạo bài học"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Lesson Dialog */}
+      <Dialog open={isEditLessonOpen} onOpenChange={setIsEditLessonOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Chỉnh sửa bài học</DialogTitle>
+            <DialogDescription>
+              Cập nhật thông tin bài học
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={lessonForm.handleSubmit(onSubmitEditLesson)} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-lesson-title">Tiêu đề</Label>
+              <Input
+                id="edit-lesson-title"
+                placeholder="Tiêu đề bài học"
+                {...lessonForm.register("title", { required: "Tiêu đề là bắt buộc" })}
+              />
+              {lessonForm.formState.errors.title && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.title.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-lesson-mediaId">Media ID</Label>
+              <Input
+                id="edit-lesson-mediaId"
+                placeholder="ID media (YouTube video ID)"
+                {...lessonForm.register("mediaId", { required: "Media ID là bắt buộc" })}
+              />
+              {lessonForm.formState.errors.mediaId && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaId.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-lesson-youtubeUrl">YouTube URL</Label>
+              <Input
+                id="edit-lesson-youtubeUrl"
+                placeholder="https://www.youtube.com/watch?v=..."
+                {...lessonForm.register("youtubeUrl")}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-lesson-duration">Thời lượng (giây)</Label>
+              <Input
+                id="edit-lesson-duration"
+                type="number"
+                placeholder="Thời lượng bài học (tính bằng giây)"
+                {...lessonForm.register("duration", { 
+                  required: "Thời lượng là bắt buộc",
+                  valueAsNumber: true 
+                })}
+              />
+              {lessonForm.formState.errors.duration && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.duration.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-lesson-mediaType">Loại media</Label>
+              <Input
+                id="edit-lesson-mediaType"
+                placeholder="video, audio, document..."
+                {...lessonForm.register("mediaType", { required: "Loại media là bắt buộc" })}
+              />
+              {lessonForm.formState.errors.mediaType && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaType.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-lesson-mediaSource">Nguồn media</Label>
+              <Input
+                id="edit-lesson-mediaSource"
+                placeholder="youtube_link, vimeo, self-hosted..."
+                {...lessonForm.register("mediaSource", { required: "Nguồn media là bắt buộc" })}
+              />
+              {lessonForm.formState.errors.mediaSource && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaSource.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-lesson-order">Thứ tự</Label>
+              <Input
+                id="edit-lesson-order"
+                type="number"
+                placeholder="Thứ tự bài học"
+                {...lessonForm.register("order", { 
+                  required: "Thứ tự là bắt buộc",
+                  valueAsNumber: true 
+                })}
+              />
+              {lessonForm.formState.errors.order && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.order.message}</p>
+              )}
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEditLessonOpen(false)}
+                disabled={isSubmitting}
+              >
+                Hủy
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Đang cập nhật..." : "Cập nhật"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Lesson Alert Dialog */}
+      <AlertDialog open={isDeleteLessonOpen} onOpenChange={setIsDeleteLessonOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xóa bài học</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bạn có chắc chắn muốn xóa bài học &quot;{selectedLesson?.lesson.title}&quot; không? 
+              Hành động này không thể được hoàn tác.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>Hủy</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={onConfirmDeleteLesson}
+              disabled={isSubmitting}
+              className="bg-red-500 hover:bg-red-600"
+            >
+              {isSubmitting ? "Đang xóa..." : "Xóa"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

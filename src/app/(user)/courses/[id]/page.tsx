@@ -1,13 +1,46 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, BookOpen, Clock, Users, Star, Eye } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ArrowLeft, BookOpen, Clock, Users, Star, Zap, LogIn } from "lucide-react";
 import { getCourseById, Course as APICourse } from "@/modules/admin/course/course.api";
+import { requestToTest } from "@/modules/user/user.api";
+import { enrollCourse } from "@/modules/user/course/course.api";
+
+const gradients = [
+  "from-blue-500 to-cyan-500",
+  "from-purple-500 to-pink-500",
+  "from-orange-500 to-red-500",
+  "from-green-500 to-teal-500",
+  "from-indigo-500 to-blue-500",
+  "from-rose-500 to-orange-500",
+];
+
+function getGradient(id: string) {
+  const index = id.charCodeAt(0) % gradients.length;
+  return gradients[index];
+}
 
 export default function UserCourseDetailPage() {
   const params = useParams();
@@ -16,12 +49,13 @@ export default function UserCourseDetailPage() {
   
   const [course, setCourse] = useState<APICourse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isRequestTestOpen, setIsRequestTestOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEnrolling, setIsEnrolling] = useState(false);
+  const [targetLevel, setTargetLevel] = useState<string>("B2");
+  const [note, setNote] = useState<string>("");
 
-  useEffect(() => {
-    fetchCourseDetail();
-  }, [courseId]);
-
-  const fetchCourseDetail = async () => {
+  const fetchCourseDetail = useCallback(async () => {
     try {
       setLoading(true);
       const data = await getCourseById(courseId);
@@ -30,6 +64,47 @@ export default function UserCourseDetailPage() {
       console.error("Failed to fetch course details:", error);
     } finally {
       setLoading(false);
+    }
+  }, [courseId]);
+
+  useEffect(() => {
+    fetchCourseDetail();
+  }, [fetchCourseDetail]);
+
+  const handleRequestToTest = async () => {
+    try {
+      setIsSubmitting(true);
+      await requestToTest({
+        courseId,
+        targetLevel,
+        note: note || undefined,
+      });
+      
+      setIsRequestTestOpen(false);
+      setTargetLevel("B2");
+      setNote("");
+      alert("Yêu cầu làm bài kiểm tra đã được gửi thành công!");
+    } catch (error: unknown) {
+      console.error("Failed to request test:", error);
+      const errorMessage = (error as Error).message || "Không thể gửi yêu cầu. Vui lòng thử lại.";
+      alert(errorMessage);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleEnrollCourse = async () => {
+    try {
+      setIsEnrolling(true);
+      await enrollCourse(courseId);
+      alert("Đăng ký khóa học thành công!");
+      await fetchCourseDetail();
+    } catch (error: unknown) {
+      console.error("Failed to enroll course:", error);
+      const errorMessage = (error as Error).message || "Không thể đăng ký khóa học. Vui lòng thử lại.";
+      alert(errorMessage);
+    } finally {
+      setIsEnrolling(false);
     }
   };
 
@@ -72,64 +147,95 @@ export default function UserCourseDetailPage() {
             <h1 className="text-3xl font-bold tracking-tight">{course.title}</h1>
             <p className="text-muted-foreground">{course.headline}</p>
           </div>
-          <Badge variant={course.isPublic ? "default" : "secondary"}>
-            {course.isPublic ? "Công khai" : "Riêng tư"}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant={course.isPublic ? "default" : "secondary"}>
+              {course.isPublic ? "Công khai" : "Riêng tư"}
+            </Badge>
+            <Button 
+              onClick={handleEnrollCourse}
+              disabled={isEnrolling}
+              className="relative overflow-hidden group bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold px-6 py-2 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 gap-2"
+            >
+              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
+              <LogIn className="h-4 w-4" />
+              <span className="relative">{isEnrolling ? "Đang đăng ký..." : "Đăng ký khóa học"}</span>
+            </Button>
+            <Button 
+              onClick={() => setIsRequestTestOpen(true)} 
+              className="relative overflow-hidden group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-6 py-2 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 gap-2"
+            >
+              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
+              <Zap className="h-4 w-4 group-hover:animate-pulse" />
+              <span className="relative">Request To Test</span>
+            </Button>
+          </div>
         </div>
 
         {/* Course Info */}
         <Card>
-          <CardHeader>
-            <CardTitle>Thông tin khóa học</CardTitle>
-            <CardDescription>Chi tiết về khóa học này</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <h3 className="font-semibold mb-2">Mô tả</h3>
-              <p className="text-muted-foreground">{course.description}</p>
-            </div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Bài học</p>
-                  <p className="font-semibold">{totalLessons}</p>
+          <CardContent className="p-6">
+            <div className="flex flex-col md:flex-row gap-8">
+              {/* Course Gradient Thumbnail */}
+              <div className="flex-shrink-0">
+                <div className={`w-48 h-48 bg-gradient-to-br ${getGradient(course.id)} rounded-lg flex items-center justify-center shadow-lg`}>
+                  <div className="text-center px-4">
+                    <h2 className="text-white font-bold text-2xl line-clamp-4 break-words">
+                      {course.title}
+                    </h2>
+                  </div>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Thời lượng</p>
-                  <p className="font-semibold">{Math.floor(totalDuration / 60)} phút</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Học viên</p>
-                  <p className="font-semibold">{course.enrolledCount}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Star className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Đánh giá</p>
-                  <p className="font-semibold">{course.rating.toFixed(1)}</p>
-                </div>
-              </div>
-            </div>
 
-            {course.tags && course.tags.length > 0 && (
-              <div>
-                <h3 className="font-semibold mb-2">Chủ đề</h3>
-                <div className="flex flex-wrap gap-2">
-                  {course.tags.map((tag, index) => (
-                    <Badge key={index} variant="outline">{tag}</Badge>
-                  ))}
+              {/* Course Information */}
+              <div className="flex-1 space-y-6">
+                <div>
+                  <h3 className="font-semibold text-lg mb-2">Mô tả</h3>
+                  <p className="text-muted-foreground">{course.description}</p>
                 </div>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Bài học</p>
+                      <p className="font-semibold">{totalLessons}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Thời lượng</p>
+                      <p className="font-semibold">{Math.floor(totalDuration / 60)} phút</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Users className="h-4 w-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Học viên</p>
+                      <p className="font-semibold">{course.enrolledCount}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Star className="h-4 w-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Đánh giá</p>
+                      <p className="font-semibold">{course.rating.toFixed(1)}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* {course.tags && course.tags.length > 0 && (
+                  <div>
+                    <h3 className="font-semibold mb-2">Chủ đề</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {course.tags.map((tag, index) => (
+                        <Badge key={index} variant="outline">{tag}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                )} */}
               </div>
-            )}
+            </div>
           </CardContent>
         </Card>
 
@@ -170,7 +276,7 @@ export default function UserCourseDetailPage() {
                               <div 
                                 key={lessonIndex} 
                                 className="flex items-center gap-3 p-3 rounded-md bg-muted/50 hover:bg-muted transition-colors cursor-pointer"
-                                onClick={() => router.push(`/courses/${courseId}/lessons/${lesson.mediaId}`)}
+                                onClick={() => router.push(`/courses/${courseId}/lessons/${chapter.order}-${lesson.order}`)}
                               >
                                 <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-medium">
                                   {lesson.order + 1}
@@ -210,6 +316,66 @@ export default function UserCourseDetailPage() {
           </CardContent>
         </Card>
       </main>
+
+      {/* Request to Test Dialog */}
+      <Dialog open={isRequestTestOpen} onOpenChange={setIsRequestTestOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Yêu cầu làm bài kiểm tra</DialogTitle>
+            <DialogDescription>
+              Gửi yêu cầu để làm bài kiểm tra trình độ cho khóa học này
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="target-level">Trình độ mục tiêu</Label>
+              <Select value={targetLevel} onValueChange={setTargetLevel}>
+                <SelectTrigger id="target-level">
+                  <SelectValue placeholder="Chọn trình độ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="A1">A1 - Beginner</SelectItem>
+                  <SelectItem value="A2">A2 - Elementary</SelectItem>
+                  <SelectItem value="B1">B1 - Intermediate</SelectItem>
+                  <SelectItem value="B2">B2 - Upper Intermediate</SelectItem>
+                  <SelectItem value="C1">C1 - Advanced</SelectItem>
+                  <SelectItem value="C2">C2 - Mastery</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="note">Ghi chú (tùy chọn)</Label>
+              <Textarea
+                id="note"
+                placeholder="Ví dụ: Vui lòng sắp xếp thời gian thi vào sáng"
+                rows={4}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsRequestTestOpen(false)}
+              disabled={isSubmitting}
+            >
+              Hủy
+            </Button>
+            <Button
+              type="button"
+              onClick={handleRequestToTest}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Đang gửi..." : "Gửi yêu cầu"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
