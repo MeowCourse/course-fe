@@ -73,6 +73,7 @@ export async function renderPdfToBlob(
     const renderContext = {
       canvasContext: context,
       viewport: viewport,
+      canvas,
     };
 
     await page.render(renderContext).promise;

@@ -4,10 +4,7 @@ import { useEffect } from "react";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { BookOpen } from "lucide-react";
-import { 
-  LibraryCreateDialog, 
-  LibraryTable
-} from "@/modules/admin/library/components";
+import { LibraryCreateDialog, LibraryTable } from "@/modules/admin/library/components";
 import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { adminFetchLibraries } from "@/modules/admin/library/library.thunks";
@@ -18,9 +15,11 @@ export default function LibraryPage() {
   const { entries: libraries, loading } = useAppSelector(selectAdminLibrary);
 
   useEffect(() => {
-    dispatch(adminFetchLibraries()).unwrap().catch(() => {
-      toast.error("Có lỗi xảy ra khi tải danh sách thư viện");
-    });
+    dispatch(adminFetchLibraries())
+      .unwrap()
+      .catch(() => {
+        toast.error("Có lỗi xảy ra khi tải danh sách thư viện");
+      });
   }, [dispatch]);
 
   if (loading) {
@@ -39,11 +38,9 @@ export default function LibraryPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Quản lý thư viện</h1>
-          <p className="text-muted-foreground mt-2">
-            Quản lý các tài liệu và tệp tin trong thư viện
-          </p>
+          <p className="text-muted-foreground mt-2">Quản lý các tài liệu và tệp tin trong thư viện</p>
         </div>
-        
+
         <LibraryCreateDialog />
       </div>
 
@@ -55,9 +52,7 @@ export default function LibraryPage() {
           <CardContent className="flex flex-col items-center justify-center py-16">
             <BookOpen className="h-16 w-16 text-muted-foreground mb-4" />
             <CardTitle className="text-xl mb-2">Chưa có thư viện nào</CardTitle>
-            <CardDescription className="text-center mb-6 max-w-sm">
-              Bạn chưa tạo thư viện nào. Hãy tạo thư viện đầu tiên để bắt đầu quản lý tài liệu.
-            </CardDescription>
+            <CardDescription className="text-center mb-6 max-w-sm">Bạn chưa tạo thư viện nào. Hãy tạo thư viện đầu tiên để bắt đầu quản lý tài liệu.</CardDescription>
             <LibraryCreateDialog />
           </CardContent>
         </Card>

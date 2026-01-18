@@ -62,12 +62,13 @@ export default function Home() {
           <div className="grid gap-4 lg:col-span-2">
             <Card>
               <CardHeader>
-              <CardTitle className="text-base">Khóa học đang học</CardTitle>
+                <CardTitle className="text-base">Khóa học đang học</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-center text-muted-foreground py-8">
-                Bạn chưa bắt đầu học khoá nào.<br />
-                Hãy bắt đầu học ngay!
+                  Bạn chưa bắt đầu học khoá nào.
+                  <br />
+                  Hãy bắt đầu học ngay!
                 </div>
               </CardContent>
             </Card>

@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { login, selectAuth } from "@/modules/auth/auth.slice";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import Link from "next/link";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,6 +83,13 @@ export default function LoginPage() {
                 </Button>
               </form>
             </Form>
+
+            <div className="mt-4 text-center text-sm">
+              <span className="text-muted-foreground">Chưa có tài khoản? </span>
+              <Link href="/register" className="text-primary hover:underline">
+                Đăng ký
+              </Link>
+            </div>
           </CardContent>
         </Card>
       </div>

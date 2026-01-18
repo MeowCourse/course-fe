@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MeowCourse - Free Online Learning Platform",
+  title: "ITMC COURSES - Free Online Learning Platform",
   description: "Discover and learn from our collection of free online courses. Enhance your skills and knowledge with our comprehensive learning resources.",
 };
 

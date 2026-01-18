@@ -1,20 +1,13 @@
-'use client';
+"use client";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import Image from 'next/image';
-import { FileText, Eye, Download } from 'lucide-react';
-import { getMediaFile } from '@/lib/storage.api';
-import { useImageLoader } from '@/hooks/useImageLoader';
-import { FileMetadata } from '@/modules/library/types';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import { FileText, Eye, Download } from "lucide-react";
+import { getMediaFile } from "@/lib/storage.api";
+import { useImageLoader } from "@/hooks/useImageLoader";
+import { FileMetadata } from "@/modules/library/types";
 
 interface DocumentsTableProps {
   documents: FileMetadata[];
@@ -22,24 +15,24 @@ interface DocumentsTableProps {
 }
 
 export function DocumentsTable({ documents }: DocumentsTableProps) {
-  const thumbnailIds = documents.map(doc => doc.thumbnailId).filter(Boolean) as string[];
+  const thumbnailIds = documents.map((doc) => doc.thumbnailId).filter(Boolean) as string[];
   const imageUrls = useImageLoader(thumbnailIds);
 
   const handleViewPDF = async (fileId: string) => {
     try {
-      const blob = await getMediaFile(fileId, 'image'); // API supports both image and PDF
+      const blob = await getMediaFile(fileId, "image"); // API supports both image and PDF
       const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
+      window.open(url, "_blank");
     } catch (error) {
-      console.error('Error opening PDF:', error);
+      console.error("Error opening PDF:", error);
     }
   };
 
   const handleDownloadPDF = async (fileId: string, index: number) => {
     try {
-      const blob = await getMediaFile(fileId, 'image');
+      const blob = await getMediaFile(fileId, "image");
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
       a.download = `document-${index + 1}.pdf`;
       document.body.appendChild(a);
@@ -47,7 +40,7 @@ export function DocumentsTable({ documents }: DocumentsTableProps) {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (error) {
-      console.error('Error downloading PDF:', error);
+      console.error("Error downloading PDF:", error);
     }
   };
 
@@ -77,13 +70,7 @@ export function DocumentsTable({ documents }: DocumentsTableProps) {
             <TableRow key={index}>
               <TableCell>
                 {doc.thumbnailId && imageUrls[doc.thumbnailId] ? (
-                  <Image
-                    src={imageUrls[doc.thumbnailId]}
-                    alt={`Document ${index + 1}`}
-                    className="w-12 h-12 object-cover rounded-md"
-                    width={48}
-                    height={48}
-                  />
+                  <Image src={imageUrls[doc.thumbnailId]} alt={`Document ${index + 1}`} className="w-12 h-12 object-cover rounded-md" width={48} height={48} />
                 ) : doc.thumbnailId ? (
                   <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
                     <span className="text-xs text-gray-500">Loading...</span>
@@ -101,34 +88,20 @@ export function DocumentsTable({ documents }: DocumentsTableProps) {
               </TableCell>
               <TableCell>
                 <div className="flex flex-col gap-1">
-                  <Badge variant={doc.thumbnailId ? 'default' : 'secondary'}>
-                    {doc.thumbnailId ? 'Có thumbnail' : 'Chưa có thumbnail'}
-                  </Badge>
-                  <Badge variant="outline">
-                    {doc.mimeType}
-                  </Badge>
-                  <span className="text-xs text-gray-500">
-                    {(doc.size / 1024 / 1024).toFixed(2)} MB
-                  </span>
+                  <Badge variant={doc.thumbnailId ? "default" : "secondary"}>{doc.thumbnailId ? "Có thumbnail" : "Chưa có thumbnail"}</Badge>
+                  <Badge variant="outline">{doc.mimeType}</Badge>
+                  <span className="text-xs text-gray-500">{(doc.size / 1024 / 1024).toFixed(2)} MB</span>
                 </div>
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
                   {doc.id && (
                     <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleViewPDF(doc.id!)}
-                      >
+                      <Button variant="outline" size="sm" onClick={() => handleViewPDF(doc.id!)}>
                         <Eye className="h-4 w-4 mr-1" />
                         Xem
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDownloadPDF(doc.id!, index)}
-                      >
+                      <Button variant="outline" size="sm" onClick={() => handleDownloadPDF(doc.id!, index)}>
                         <Download className="h-4 w-4 mr-1" />
                         Tải
                       </Button>

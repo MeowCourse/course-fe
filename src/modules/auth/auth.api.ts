@@ -1,12 +1,20 @@
-import { axiosInstance } from '@/lib/axios';
-import type { SignInDto, SignInResponse } from './auth.types';
+import { axiosInstance } from "@/lib/axios";
+import type { SignInDto, SignInResponse } from "@/modules/auth/auth.types";
+
+export interface RefreshTokenResponse {
+  message: string;
+  data: {
+    accessToken: string;
+  };
+}
 
 export const signIn = async (payload: SignInDto) => {
-  const res = await axiosInstance.post<SignInResponse>('/auth/sign-in', payload);
+  const res = await axiosInstance.post<SignInResponse>("/auth/sign-in", payload);
+  console.log("res.data.data", res.data.data);
   return res.data.data;
 };
 
-export const refreshToken = async () => {
-  const res = await axiosInstance.post<SignInResponse>('/auth/refresh-token');
-  return res.data.data;
+export const refreshToken = async (): Promise<string> => {
+  const res = await axiosInstance.post<RefreshTokenResponse>("/auth/refresh-token");
+  return res.data.data.accessToken;
 };

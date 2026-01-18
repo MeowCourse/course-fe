@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // import { useParams } from 'next/navigation';
 // import { useEffect, useState, useCallback } from 'react';
@@ -13,7 +13,6 @@ export default function LibraryDocumentsPage() {
   // const libraryId = params.id as string;
   // const [library, setLibrary] = useState<ApiLibraryDetail | null>(null);
   // const [loading, setLoading] = useState(true);
-
   // const loadLibrary = useCallback(async () => {
   //   try {
   //     setLoading(true);
@@ -28,15 +27,12 @@ export default function LibraryDocumentsPage() {
   //     setLoading(false);
   //   }
   // }, [libraryId]);
-
   // useEffect(() => {
   //   loadLibrary();
   // }, [loadLibrary]);
-
   // const handleDocumentAdded = () => {
   //   loadLibrary(); // Reload to show new document
   // };
-
   // if (loading) {
   //   return (
   //     <div className="flex items-center justify-center min-h-[400px]">
@@ -47,33 +43,30 @@ export default function LibraryDocumentsPage() {
   //     </div>
   //   );
   // }
-
   // if (!library) {
   //   return (
   //     <div className="text-center py-8">
-  //        <AddDocumentDialog 
-  //         libraryId={libraryId} 
+  //        <AddDocumentDialog
+  //         libraryId={libraryId}
   //         onSuccess={handleDocumentAdded}
   //       />
   //       <p className="text-gray-500">Không tìm thấy thư viện</p>
   //     </div>
   //   );
   // }
-
   // return (
   //   <div className="container mx-auto p-6">
   //     <div className="mb-6 flex items-center justify-between">
   //       <div>
   //         <h1 className="text-2xl font-bold mb-2">{library.title}</h1>
   //       </div>
-  //       <AddDocumentDialog 
-  //         libraryId={libraryId} 
+  //       <AddDocumentDialog
+  //         libraryId={libraryId}
   //         onSuccess={handleDocumentAdded}
   //       />
   //     </div>
-
-  //     <DocumentsTable 
-  //       documents={library.filesMetadata || []} 
+  //     <DocumentsTable
+  //       documents={library.filesMetadata || []}
   //     />
   //   </div>
   // );

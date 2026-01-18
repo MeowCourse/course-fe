@@ -15,11 +15,7 @@ export function QuickLinks() {
       </CardHeader>
       <CardContent className="grid gap-3">
         {links.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            className="group flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-accent"
-          >
+          <Link key={href} href={href} className="group flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-accent">
             <div className="flex items-center gap-3">
               <Icon className="size-4" />
               <span className="text-sm">{label}</span>

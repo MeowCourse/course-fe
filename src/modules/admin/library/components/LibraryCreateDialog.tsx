@@ -1,37 +1,24 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { Plus, Upload, X } from 'lucide-react';
-import Image from 'next/image';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { adminCreateLibrary } from '../library.thunks';
-import type { CreateAdminLibrary } from '../schema';
-import { toast } from 'sonner';
-import { useThumbnailUpload } from '@/hooks/useThumbnailUpload';
-import { useAppDispatch } from '@/store/hooks';
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Plus, Upload, X } from "lucide-react";
+import Image from "next/image";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { adminCreateLibrary } from "../library.thunks";
+import type { CreateAdminLibrary } from "../schema";
+import { toast } from "sonner";
+import { useThumbnailUpload } from "@/hooks/useThumbnailUpload";
+import { useAppDispatch } from "@/store/hooks";
 
 const createLibrarySchema = z.object({
-  title: z.string().min(1, 'Tiêu đề là bắt buộc'),
+  title: z.string().min(1, "Tiêu đề là bắt buộc"),
   thumbnailId: z.string().optional(),
   visible: z.boolean(),
 });
@@ -56,39 +43,39 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
     defaultValues: {
       title: "",
       visible: true,
-      thumbnailId: undefined
+      thumbnailId: undefined,
     },
   });
 
   const { thumbnailPreview, isUploadingThumbnail, handleThumbnailChange, resetThumbnail } = useThumbnailUpload({
-    onThumbnailIdChange: (id) => form.setValue('thumbnailId', id),
+    onThumbnailIdChange: (id) => form.setValue("thumbnailId", id),
   });
 
   const onSubmit = async (data: CreateLibraryFormData) => {
     try {
       setIsLoading(true);
-      
+
       // Validate thumbnailId is present
       if (!data.thumbnailId) {
-        toast.error('Vui lòng upload thumbnail trước khi tạo thư viện');
+        toast.error("Vui lòng upload thumbnail trước khi tạo thư viện");
         return;
       }
-      
+
       const requestData: CreateAdminLibrary = {
         title: data.title,
         thumbnailId: data.thumbnailId,
         visible: data.visible,
       };
-      
-  await dispatch(adminCreateLibrary(requestData)).unwrap();
-      toast.success('Tạo thư viện thành công!');
+
+      await dispatch(adminCreateLibrary(requestData)).unwrap();
+      toast.success("Tạo thư viện thành công!");
       form.reset();
       resetThumbnail();
-  setOpen(false);
-  onSuccess?.();
+      setOpen(false);
+      onSuccess?.();
     } catch (error) {
-      toast.error('Có lỗi xảy ra khi tạo thư viện');
-      console.error('Error creating library:', error);
+      toast.error("Có lỗi xảy ra khi tạo thư viện");
+      console.error("Error creating library:", error);
     } finally {
       setIsLoading(false);
     }
@@ -100,12 +87,15 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(newOpen) => {
-      setOpen(newOpen);
-      if (!newOpen) {
-        resetForm();
-      }
-    }}>
+    <Dialog
+      open={open}
+      onOpenChange={(newOpen) => {
+        setOpen(newOpen);
+        if (!newOpen) {
+          resetForm();
+        }
+      }}
+    >
       <DialogTrigger asChild>
         <Button>
           <Plus className="mr-2 h-4 w-4" />
@@ -116,7 +106,7 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
         <DialogHeader>
           <DialogTitle>Tạo thư viện mới</DialogTitle>
         </DialogHeader>
-        
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
@@ -144,19 +134,11 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
                       {/* Hiển thị input upload chỉ khi KHÔNG có preview */}
                       {!field.value && (
                         <div className="flex items-center justify-center w-full">
-                          <label
-                            htmlFor="thumbnail-input"
-                            className={`flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 ${
-                              isUploadingThumbnail ? 'opacity-50 cursor-not-allowed' : ''
-                            }`}
-                          >
+                          <label htmlFor="thumbnail-input" className={`flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 ${isUploadingThumbnail ? "opacity-50 cursor-not-allowed" : ""}`}>
                             <div className="flex flex-col items-center justify-center pt-5 pb-6">
                               <Upload className="w-8 h-8 mb-4 text-gray-500" />
                               <p className="mb-2 text-sm text-gray-500">
-                                <span className="font-semibold">
-                                  {isUploadingThumbnail ? 'Đang upload...' : 'Click để upload'}
-                                </span>{' '}
-                                thumbnail
+                                <span className="font-semibold">{isUploadingThumbnail ? "Đang upload..." : "Click để upload"}</span> thumbnail
                               </p>
                               <p className="text-xs text-gray-500">PNG, JPG (MAX. 5MB)</p>
                             </div>
@@ -171,7 +153,7 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
                             onChange={(e) => {
                               const file = e.target.files?.[0];
                               handleThumbnailChange(file);
-                              e.currentTarget.value = '';
+                              e.currentTarget.value = "";
                             }}
                           />
                         </div>
@@ -180,24 +162,12 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
                       {/* Hiển thị preview khi có ảnh */}
                       {field.value && (
                         <div className="relative">
-                          <Image
-                            src={thumbnailPreview || ''}
-                            alt="Thumbnail preview"
-                            className="w-full h-32 object-cover rounded-lg"
-                            width={320}
-                            height={128}
-                          />
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            className="absolute top-2 right-2"
-                            onClick={() => handleThumbnailChange(undefined)}
-                          >
+                          <Image src={thumbnailPreview || ""} alt="Thumbnail preview" className="w-full h-32 object-cover rounded-lg" width={320} height={128} />
+                          <Button type="button" variant="destructive" size="sm" className="absolute top-2 right-2" onClick={() => handleThumbnailChange(undefined)}>
                             <X className="h-4 w-4" />
                           </Button>
                         </div>
-                      )}   
+                      )}
                     </div>
                   </FormControl>
                   <FormMessage />
@@ -215,26 +185,18 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
                     <FormMessage />
                   </div>
                   <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
                 </FormItem>
               )}
             />
 
             <div className="flex justify-end space-x-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-                disabled={isLoading}
-              >
+              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isLoading}>
                 Hủy
               </Button>
               <Button type="submit" disabled={isLoading}>
-                {isLoading ? 'Đang tạo...' : 'Tạo thư viện'}
+                {isLoading ? "Đang tạo..." : "Tạo thư viện"}
               </Button>
             </div>
           </form>

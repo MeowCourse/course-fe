@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // File Metadata Schema
 export const FileMetadataSchema = z.object({
@@ -68,24 +68,24 @@ export type LibraryCategory = {
 };
 
 export const DOCUMENT_TYPES = [
-  { value: 'PDF', label: 'PDF' },
-  { value: 'DOC', label: 'Word Document' },
-  { value: 'DOCX', label: 'Word Document (New)' },
-  { value: 'PPT', label: 'PowerPoint' },
-  { value: 'PPTX', label: 'PowerPoint (New)' },
-  { value: 'XLS', label: 'Excel' },
-  { value: 'XLSX', label: 'Excel (New)' },
-  { value: 'TXT', label: 'Text File' },
-  { value: 'OTHER', label: 'Other' },
+  { value: "PDF", label: "PDF" },
+  { value: "DOC", label: "Word Document" },
+  { value: "DOCX", label: "Word Document (New)" },
+  { value: "PPT", label: "PowerPoint" },
+  { value: "PPTX", label: "PowerPoint (New)" },
+  { value: "XLS", label: "Excel" },
+  { value: "XLSX", label: "Excel (New)" },
+  { value: "TXT", label: "Text File" },
+  { value: "OTHER", label: "Other" },
 ] as const;
 
 export const LIBRARY_CATEGORIES = [
-  { value: 'frontend', label: 'Frontend Development' },
-  { value: 'backend', label: 'Backend Development' },
-  { value: 'mobile', label: 'Mobile Development' },
-  { value: 'devops', label: 'DevOps' },
-  { value: 'design', label: 'UI/UX Design' },
-  { value: 'programming', label: 'Programming Languages' },
-  { value: 'database', label: 'Database' },
-  { value: 'general', label: 'General' },
+  { value: "frontend", label: "Frontend Development" },
+  { value: "backend", label: "Backend Development" },
+  { value: "mobile", label: "Mobile Development" },
+  { value: "devops", label: "DevOps" },
+  { value: "design", label: "UI/UX Design" },
+  { value: "programming", label: "Programming Languages" },
+  { value: "database", label: "Database" },
+  { value: "general", label: "General" },
 ] as const;

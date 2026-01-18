@@ -1,4 +1,4 @@
-import { axiosInstance } from '@/lib/axios';
+import { axiosInstance } from "@/lib/axios";
 
 export interface UploadResponse {
   bucket: string;
@@ -8,16 +8,16 @@ export interface UploadResponse {
   objectKey: string;
   originalName: string;
   size: number;
-  status: 'AVAILABLE' | 'DELETED' | 'PENDING';
+  status: "AVAILABLE" | "DELETED" | "PENDING";
   uploadedBy: string;
 }
 export const uploadFile = async (file: File): Promise<UploadResponse> => {
   const formData = new FormData();
-  formData.append('file', file);
+  formData.append("file", file);
 
-  const response = await axiosInstance.post<UploadResponse>('/storage/upload', formData, {
+  const response = await axiosInstance.post<UploadResponse>("/storage/upload", formData, {
     headers: {
-      'Content-Type': 'multipart/form-data',
+      "Content-Type": "multipart/form-data",
     },
   });
 
@@ -29,50 +29,50 @@ export const getFile = async (id: string): Promise<UploadResponse> => {
   return response.data;
 };
 
-export const getMediaFile = async (id: string, type: 'image' | 'video' | 'pdf' = 'image'): Promise<Blob> => {
+export const getMediaFile = async (id: string, type: "image" | "video" | "pdf" = "image"): Promise<Blob> => {
   try {
-    let acceptHeader = 'image/*';
-    let expectedContentType = 'image/';
-    
-    if (type === 'video') {
-      acceptHeader = 'video/*';
-      expectedContentType = 'video/';
-    } else if (type === 'pdf') {
-      acceptHeader = 'application/pdf';
-      expectedContentType = 'application/pdf';
+    let acceptHeader = "image/*";
+    let expectedContentType = "image/";
+
+    if (type === "video") {
+      acceptHeader = "video/*";
+      expectedContentType = "video/";
+    } else if (type === "pdf") {
+      acceptHeader = "application/pdf";
+      expectedContentType = "application/pdf";
     }
 
     const response = await axiosInstance.get(`/storage/get/${id}`, {
-      responseType: 'blob', // ← BẮT BUỘC để nhận về dữ liệu blob
+      responseType: "blob", // ← BẮT BUỘC để nhận về dữ liệu blob
       headers: {
         Accept: acceptHeader,
       },
     });
 
-    const contentType = response.headers['content-type'];
+    const contentType = response.headers["content-type"];
     if (!contentType?.startsWith(expectedContentType)) {
       throw new Error(`Loại nội dung không hợp lệ. Mong đợi '${expectedContentType}', nhận được '${contentType}'`);
     }
 
     return response.data; // ← Trả về Blob
   } catch (error) {
-    console.error('Lỗi trong getMediaFile:', error);
+    console.error("Lỗi trong getMediaFile:", error);
     throw error; // Ném lỗi để component có thể xử lý
   }
 };
 
 export const downloadFile = async (id: string): Promise<Blob> => {
   const response = await axiosInstance.get(`/storage/download/${id}`, {
-    responseType: 'blob',
+    responseType: "blob",
   });
   return response.data;
 };
 
 export const downloadPDFFile = async (fileId: string, fileName?: string) => {
   try {
-    const blob = await getMediaFile(fileId, 'pdf');
+    const blob = await getMediaFile(fileId, "pdf");
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
     a.download = fileName || `document-${fileId}.pdf`;
     document.body.appendChild(a);
@@ -80,7 +80,7 @@ export const downloadPDFFile = async (fileId: string, fileName?: string) => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   } catch (error) {
-    console.error('Error downloading PDF:', error);
+    console.error("Error downloading PDF:", error);
     throw error;
   }
 };

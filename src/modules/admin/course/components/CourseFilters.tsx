@@ -25,56 +25,28 @@ interface CourseFiltersProps {
   onCreateCourse: (data: CreateCourse) => void;
 }
 
-export function CourseFilters({
-  search,
-  onSearchChange,
-  statusFilter,
-  onStatusFilterChange,
-  levelFilter,
-  onLevelFilterChange,
-  categoryFilter,
-  onCategoryFilterChange,
-  onRefresh,
-  loading,
-  dialogOpen,
-  onDialogOpenChange,
-  form,
-  onCreateCourse
-}: CourseFiltersProps) {
+export function CourseFilters({ search, onSearchChange, statusFilter, onStatusFilterChange, levelFilter, onLevelFilterChange, categoryFilter, onCategoryFilterChange, onRefresh, loading, dialogOpen, onDialogOpenChange, form, onCreateCourse }: CourseFiltersProps) {
   return (
     <div className="space-y-4 mb-6">
       <div className="flex items-center gap-2">
-        <Input
-          placeholder="Tìm kiếm khóa học..."
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          className="flex-1"
-        />
+        <Input placeholder="Tìm kiếm khóa học..." value={search} onChange={(e) => onSearchChange(e.target.value)} className="flex-1" />
         <Button onClick={onRefresh} disabled={loading} variant="outline">
           Làm mới
         </Button>
         <Dialog open={dialogOpen} onOpenChange={onDialogOpenChange}>
           <DialogTrigger asChild>
-            <Button className="whitespace-nowrap">
-              Thêm khóa học
-            </Button>
+            <Button className="whitespace-nowrap">Thêm khóa học</Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>Thêm khóa học mới</DialogTitle>
-              <DialogDescription>
-                Điền thông tin khóa học mới vào form dưới đây
-              </DialogDescription>
+              <DialogDescription>Điền thông tin khóa học mới vào form dưới đây</DialogDescription>
             </DialogHeader>
-            <CourseForm 
-              form={form} 
-              onSubmit={onCreateCourse} 
-              loading={loading} 
-            />
+            <CourseForm form={form} onSubmit={onCreateCourse} loading={loading} />
           </DialogContent>
         </Dialog>
       </div>
-      
+
       <div className="flex items-center gap-2">
         <Select value={statusFilter} onValueChange={onStatusFilterChange}>
           <SelectTrigger className="w-[180px]">
@@ -87,7 +59,7 @@ export function CourseFilters({
             <SelectItem value="archived">Lưu trữ</SelectItem>
           </SelectContent>
         </Select>
-        
+
         <Select value={levelFilter} onValueChange={onLevelFilterChange}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Cấp độ" />
@@ -99,7 +71,7 @@ export function CourseFilters({
             <SelectItem value="advanced">Nâng cao</SelectItem>
           </SelectContent>
         </Select>
-        
+
         <Select value={categoryFilter} onValueChange={onCategoryFilterChange}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Danh mục" />
