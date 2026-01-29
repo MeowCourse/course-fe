@@ -1,0 +1,21 @@
+version: "3.9"
+
+services:
+  itmc-course-frontend:
+    image: ${REGISTRY}/itmc-course-frontend:${TAG}
+    env_file:
+      - /opt/stacks/itmc/.env
+    ports:
+      - "3000:3000"
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 5s
+        order: start-first
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+        order: stop-first
+      restart_policy:
+        condition: on-failure
