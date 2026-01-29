@@ -161,7 +161,7 @@ export const updateCourse = async (id: string, data: Partial<CreateCourseRequest
   const formData = new FormData();
   
   // Create payload object with provided data
-  const payload: any = {};
+  const payload: Partial<Omit<CreateCourseRequest, 'thumbnail'>> = {};
   if (data.title !== undefined) payload.title = data.title;
   if (data.description !== undefined) payload.description = data.description;
   if (data.headline !== undefined) payload.headline = data.headline;
