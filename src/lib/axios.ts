@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { InternalAxiosRequestConfig } from 'axios';
 
 export const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -8,7 +8,7 @@ const refreshClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
 });
 
-axiosInstance.interceptors.request.use(async (config: any) => {
+axiosInstance.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   if (typeof window === 'undefined') return config;
 
   let token = localStorage.getItem('accessToken');
