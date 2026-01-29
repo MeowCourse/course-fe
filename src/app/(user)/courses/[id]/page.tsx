@@ -56,6 +56,7 @@ export default function UserCourseDetailPage() {
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [targetLevel, setTargetLevel] = useState<string>("B2");
   const [note, setNote] = useState<string>("");
+  const [dominantColor, setDominantColor] = useState<string>("#2D9CDB");
 
   const fetchCourseDetail = useCallback(async () => {
     try {
@@ -110,6 +111,34 @@ export default function UserCourseDetailPage() {
     }
   };
 
+  const extractDominantColor = (imageElement: HTMLImageElement) => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1;
+      canvas.height = 1;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return "#2D9CDB";
+      
+      ctx.drawImage(imageElement, 0, 0, 1, 1);
+      const imageData = ctx.getImageData(0, 0, 1, 1);
+      const data = imageData.data;
+      
+      const r = data[0];
+      const g = data[1];
+      const b = data[2];
+      
+      return `rgb(${r}, ${g}, ${b})`;
+    } catch (error) {
+      console.error("Failed to extract dominant color:", error);
+      return "#2D9CDB";
+    }
+  };
+
+  const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const color = extractDominantColor(e.currentTarget);
+    setDominantColor(color);
+  };
+
   if (loading) {
     return (
       <div className="space-y-6 max-w-6xl mx-auto px-4 py-6">
@@ -139,6 +168,26 @@ export default function UserCourseDetailPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <style>{`
+        @keyframes gentle-pulse {
+          0%, 100% { transform: scale(1); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); }
+          50% { transform: scale(1.02); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2); }
+        }
+        @keyframes float-up {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-8px); }
+        }
+        @keyframes shimmer {
+          0%, 100% { background-position: -1000px 0; }
+          50% { background-position: 1000px 0; }
+        }
+        .btn-pulse {
+          animation: gentle-pulse 2s ease-in-out infinite;
+        }
+        .btn-float {
+          animation: float-up 2.5s ease-in-out infinite;
+        }
+      `}</style>
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
         {/* Header */}
         <div className="flex items-center gap-4">
@@ -149,97 +198,84 @@ export default function UserCourseDetailPage() {
             <h1 className="text-3xl font-bold tracking-tight">{course.title}</h1>
             <p className="text-muted-foreground">{course.headline}</p>
           </div>
-          <div className="flex items-center gap-2">
-            <Badge variant={course.isPublic ? "default" : "secondary"}>
-              {course.isPublic ? "Công khai" : "Riêng tư"}
-            </Badge>
-            
-            {/* Status Badge */}
-            {course.status && (
-              <Badge 
-                variant={
-                  course.status === "CERTIFIED" 
-                    ? "default" 
-                    : course.status === "REQUESTED" 
-                    ? "secondary"
-                    : "outline"
-                }
-              >
-                {course.status === "NOT_ENROLLED" && "Chưa tham gia"}
-                {course.status === "ENROLLED" && "Đã tham gia"}
-                {course.status === "REQUESTED" && "Đang chờ xét duyệt"}
-                {course.status === "CERTIFIED" && "Đã hoàn thành"}
-              </Badge>
-            )}
-            
-            {/* Enroll/Status Button */}
-            {course.status === "NOT_ENROLLED" && (
-              <Button 
-                onClick={handleEnrollCourse}
-                disabled={isEnrolling}
-                className="relative overflow-hidden group bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold px-6 py-2 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 gap-2"
-              >
-                <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
-                <LogIn className="h-4 w-4" />
-                <span className="relative">{isEnrolling ? "Đang đăng ký..." : "Đăng ký khóa học"}</span>
-              </Button>
-            )}
-            
-            {course.status === "REQUESTED" && (
-              <Button 
-                disabled
-                className="relative overflow-hidden group bg-gradient-to-r from-yellow-600 to-orange-600 text-white font-semibold px-6 py-2 shadow-lg gap-2 opacity-75 cursor-not-allowed"
-              >
-                <Zap className="h-4 w-4" />
-                <span className="relative">Đang chờ xét duyệt</span>
-              </Button>
-            )}
-            
-            {course.status === "CERTIFIED" && (
-              <Button 
-                disabled
-                className="relative overflow-hidden group bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold px-6 py-2 shadow-lg gap-2 opacity-75 cursor-not-allowed"
-              >
-                <Star className="h-4 w-4" />
-                <span className="relative">Đã hoàn thành</span>
-              </Button>
-            )}
-            
-            {/* Request to Test Button - Show for ENROLLED and CERTIFIED */}
-            {(course.status === "ENROLLED" || course.status === "CERTIFIED") && (
-              <Button 
-                onClick={() => setIsRequestTestOpen(true)}
-                disabled={course.status === "CERTIFIED"}
-                className="relative overflow-hidden group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-6 py-2 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
-                <Zap className="h-4 w-4 group-hover:animate-pulse" />
-                <span className="relative">Request To Test</span>
-              </Button>
-            )}
-          </div>
+          <div className="flex flex-wrap gap-4 justify-center md:justify-center">
+                    {/* Enroll/Status Button */}
+                    {course.status === "NOT_ENROLLED" && (
+                      <Button 
+                        onClick={handleEnrollCourse}
+                        disabled={isEnrolling}
+                        className="relative overflow-hidden group btn-pulse bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold text-xl px-16 py-6 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-110 gap-4 rounded-xl"
+                      >
+                        <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                        <LogIn className="h-7 w-7" />
+                        <span className="relative">{isEnrolling ? "Đang đăng ký..." : "Đăng ký khóa học"}</span>
+                      </Button>
+                    )}
+                    
+                    {course.status === "REQUESTED" && (
+                      <Button 
+                        disabled
+                        className="relative overflow-hidden group bg-gradient-to-r from-yellow-600 to-orange-600 text-white font-bold text-lg px-10 py-3 shadow-lg gap-2 opacity-75 cursor-not-allowed rounded-xl"
+                      >
+                        <Zap className="h-5 w-5" />
+                        <span className="relative">Đang chờ xét duyệt</span>
+                      </Button>
+                    )}
+                    
+                    {course.status === "CERTIFIED" && (
+                      <Button 
+                        disabled
+                        className="relative overflow-hidden group bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-lg px-10 py-3 shadow-lg gap-2 opacity-75 cursor-not-allowed rounded-xl"
+                      >
+                        <Star className="h-5 w-5" />
+                        <span className="relative">Đã hoàn thành</span>
+                      </Button>
+                    )}
+                    
+                    {/* Request to Test Button - Show for ENROLLED and CERTIFIED */}
+                    {(course.status === "ENROLLED" || course.status === "CERTIFIED") && (
+                      <Button 
+                        onClick={() => setIsRequestTestOpen(true)}
+                        disabled={course.status === "CERTIFIED"}
+                        className="relative overflow-hidden group btn-float bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-700 hover:via-purple-700 hover:to-pink-700 text-white font-bold text-xl px-16 py-6 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-110 gap-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:btn-float rounded-xl"
+                      >
+                        <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                        <Zap className="h-7 w-7 group-hover:animate-pulse" />
+                        <span className="relative">Request To Test</span>
+                      </Button>
+                    )}
+                  </div>
         </div>
 
         {/* Course Info */}
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex flex-col md:flex-row gap-8">
-              {/* Course Thumbnail */}
+        <Card className="relative overflow-hidden">
+          {/* Gradient Background - using dominant color from image */}
+          <div 
+            className="absolute inset-0 opacity-[0.08] transition-colors duration-500"
+            style={{ 
+              background: `linear-gradient(135deg, ${dominantColor}, transparent)`
+            }}
+          ></div>
+          
+          <CardContent className="p-6 relative z-10">
+            <div className="flex gap-8 h-full">
+              {/* Course Thumbnail - Full Height */}
               <div className="flex-shrink-0">
                 {course.thumbnailId ? (
-                  <div className="relative w-48 h-48 rounded-lg overflow-hidden shadow-lg">
+                  <div className="relative w-70 h-70 rounded-2xl overflow-hidden shadow-2xl">
                     <Image
                       src={getThumbnailUrl(course.thumbnailId) || ""}
                       alt={course.title}
                       fill
                       className="object-cover"
                       priority
+                      onLoad={handleImageLoad}
                     />
                   </div>
                 ) : (
-                  <div className={`w-48 h-48 bg-gradient-to-br ${getGradient(course.id)} rounded-lg flex items-center justify-center shadow-lg`}>
+                  <div className={`w-80 h-96 bg-gradient-to-br ${getGradient(course.id)} rounded-2xl flex items-center justify-center shadow-2xl`}>
                     <div className="text-center px-4">
-                      <h2 className="text-white font-bold text-2xl line-clamp-4 break-words">
+                      <h2 className="text-white font-bold text-3xl line-clamp-4 break-words">
                         {course.title}
                       </h2>
                     </div>
@@ -247,54 +283,52 @@ export default function UserCourseDetailPage() {
                 )}
               </div>
 
-              {/* Course Information */}
-              <div className="flex-1 space-y-6">
-                <div>
-                  <h3 className="font-semibold text-lg mb-2">Mô tả</h3>
-                  <p className="text-muted-foreground">{course.description}</p>
-                </div>
-                
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">Bài học</p>
-                      <p className="font-semibold">{totalLessons}</p>
+              {/* Course Information - Full Height on Right */}
+              <div className="flex-1 flex flex-col gap-6 justify-between py-2">
+                {/* Top Section */}
+                <div className="space-y-6">
+
+                  <div>
+                    <h3 className="font-semibold text-lg mb-3">Mô tả</h3>
+                    <p className="text-base text-muted-foreground leading-relaxed">{course.description}</p>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-6">
+                    <div className="flex items-center gap-3">
+                      <BookOpen className="h-5 w-5 flex-shrink-0" style={{ color: "#2D9CDB" }} />
+                      <div>
+                        <p className="text-sm text-muted-foreground">Bài học</p>
+                        <p className="font-bold text-lg">{totalLessons}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Clock className="h-5 w-5 flex-shrink-0" style={{ color: "#F57C21" }} />
+                      <div>
+                        <p className="text-sm text-muted-foreground">Thời lượng</p>
+                        <p className="font-bold text-lg">{Math.floor(totalDuration / 60)} phút</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Users className="h-5 w-5 flex-shrink-0" style={{ color: "#2D9CDB" }} />
+                      <div>
+                        <p className="text-sm text-muted-foreground">Học viên</p>
+                        <p className="font-bold text-lg">{course.enrolledCount}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Star className="h-5 w-5 flex-shrink-0 fill-yellow-400" style={{ color: "#F59E0B" }} />
+                      <div>
+                        <p className="text-sm text-muted-foreground">Đánh giá</p>
+                        <p className="font-bold text-lg">{course.rating.toFixed(1)} / 5</p>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">Thời lượng</p>
-                      <p className="font-semibold">{Math.floor(totalDuration / 60)} phút</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">Học viên</p>
-                      <p className="font-semibold">{course.enrolledCount}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Star className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">Đánh giá</p>
-                      <p className="font-semibold">{course.rating.toFixed(1)}</p>
-                    </div>
-                  </div>
+                  
                 </div>
 
-                {/* {course.tags && course.tags.length > 0 && (
-                  <div>
-                    <h3 className="font-semibold mb-2">Chủ đề</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {course.tags.map((tag, index) => (
-                        <Badge key={index} variant="outline">{tag}</Badge>
-                      ))}
-                    </div>
-                  </div>
-                )} */}
+                
+
+                  
               </div>
             </div>
           </CardContent>

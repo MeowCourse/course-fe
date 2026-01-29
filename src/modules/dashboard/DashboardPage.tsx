@@ -2,73 +2,42 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, LineChart, PlayCircle, Users } from "lucide-react";
+import { BookOpen, FileText, Award, ClipboardList } from "lucide-react";
 
-import { StatCard } from "@/modules/dashboard/components/StatCard";
-import { CourseListItem } from "@/modules/dashboard/components/CourseListItem";
-import { QuickLinks } from "@/modules/dashboard/components/QuickLinks";
-import { type Course, type Stat } from "@/modules/dashboard/types";
+import { CourseGridCard } from "@/modules/dashboard/components/CourseGridCard";
+import { type Course } from "@/modules/dashboard/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCourses, Course as APICourse } from "@/modules/admin/course/course.api";
+import { QuickLinks } from "./components/QuickLinks";
 
-const stats: Stat[] = [
+const quickAccessLinks = [
   {
-    id: "enrolled",
-    label: "Khóa học đã ghi danh",
-    value: 0,
-    delta: { value: 0 },
-    icon: <Users className="size-4 text-muted-foreground" />,
+    id: "my-courses",
+    label: "Khóa học của tôi",
+    icon: BookOpen,
+    href: "/courses",
   },
   {
-    id: "in-progress",
-    label: "Đang học",
-    value: 0,
-    delta: { value: 0 },
-    icon: <PlayCircle className="size-4 text-muted-foreground" />,
+    id: "certificates",
+    label: "Chứng chỉ",
+    icon: Award,
+    href: "/certificates",
   },
   {
-    id: "completed",
-    label: "Hoàn thành",
-    value: 0,
-    delta: { value: 0 },
-    icon: <BookOpen className="size-4 text-muted-foreground" />,
+    id: "request-to-test",
+    label: "Yêu cầu thi",
+    icon: ClipboardList,
+    href: "/request-to-test",
   },
   {
-    id: "weekly",
-    label: "Giờ học tuần này",
-    value: 0,
-    delta: { value: 0 },
-    icon: <LineChart className="size-4 text-muted-foreground" />,
+    id: "library",
+    label: "Thư viện",
+    icon: FileText,
+    href: "/library",
   },
 ];
 
-const courses: Course[] = [
-  {
-    id: "1",
-    title: "Next.js 15 & React 19 từ A-Z",
-    category: "Frontend",
-    progress: 42,
-    lessons: 68,
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    title: "TypeScript nâng cao trong dự án thực tế",
-    category: "Programming",
-    progress: 75,
-    lessons: 40,
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "3",
-    title: "Thiết kế UI hiện đại với Tailwind CSS v4",
-    category: "UI/UX",
-    progress: 18,
-    lessons: 24,
-    updatedAt: new Date().toISOString(),
-  },
-];
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -100,6 +69,10 @@ export default function DashboardPage() {
 
   const handleViewCourse = (courseId: string) => {
     router.push(`/courses/${courseId}`);
+  };
+
+  const handleQuickAccessClick = (href: string) => {
+    router.push(href);
   };
 
   return (
@@ -186,6 +159,23 @@ export default function DashboardPage() {
         />
       </div>
 
+      <style>{`
+        @keyframes pulse-scale {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.02); }
+        }
+        @keyframes slide-up {
+          0% { transform: translateY(0); opacity: 0.8; }
+          100% { transform: translateY(-4px); opacity: 1; }
+        }
+        .quick-access-btn {
+          animation: slide-up 0.5s ease-out forwards;
+        }
+        .quick-access-btn:hover {
+          animation: pulse-scale 0.6s ease-in-out;
+        }
+      `}</style>
+
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-6 relative z-10">
         <section className="flex items-center justify-between">
           <div>
@@ -194,50 +184,88 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {stats.map((s) => (
-            <StatCard key={s.id} {...s} />
+        <section className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {quickAccessLinks.map(({ id, label, icon: Icon, href }) => (
+            <div
+              key={id}
+              onClick={() => handleQuickAccessClick(href)}
+              className="quick-access-btn cursor-pointer group relative flex flex-col items-center justify-center gap-3 rounded-2xl border-2 p-5 bg-white transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 overflow-hidden"
+              style={{ 
+                borderColor: id === "library" ? "#F57C21" : id === "certificates" ? "#9C27B0" : id === "request-to-test" ? "#FF6B6B" : "#2D9CDB"
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = id === "library" ? "#F57C21" : id === "certificates" ? "#9C27B0" : id === "request-to-test" ? "#FF6B6B" : "#2D9CDB";
+                e.currentTarget.style.backgroundColor = id === "library" ? "#FFF7F0" : id === "certificates" ? "#F3E5F5" : id === "request-to-test" ? "#FFEBEE" : "#EFF6FF";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "#FFFFFF";
+              }}
+            >
+              {/* Animated background gradient */}
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-300" 
+                style={{
+                  background: `linear-gradient(135deg, ${id === "library" ? "#F57C21" : id === "certificates" ? "#9C27B0" : id === "request-to-test" ? "#FF6B6B" : "#2D9CDB"}, transparent)`,
+                  pointerEvents: "none"
+                }}
+              />
+              
+              {/* Icon with animation */}
+              <div className="relative z-10 p-4 rounded-xl transition-all duration-300 group-hover:scale-110"
+                style={{
+                  backgroundColor: id === "library" ? "#FFE5CC" : id === "certificates" ? "#E8D5F2" : id === "request-to-test" ? "#FFD1D1" : "#CCE5FF"
+                }}
+              >
+                <Icon 
+                  className="size-8 transition-transform duration-300 group-hover:rotate-6" 
+                  style={{ color: id === "library" ? "#F57C21" : id === "certificates" ? "#9C27B0" : id === "request-to-test" ? "#FF6B6B" : "#2D9CDB" }}
+                />
+              </div>
+              
+              {/* Text content */}
+              <div className="relative z-10 text-center flex flex-col gap-2">
+                <span className="text-base font-bold text-gray-900 group-hover:text-lg transition-all">{label}</span>
+                <div className="h-0.5 w-0 group-hover:w-12 mx-auto transition-all duration-300"
+                  style={{ backgroundColor: id === "library" ? "#F57C21" : id === "certificates" ? "#9C27B0" : id === "request-to-test" ? "#FF6B6B" : "#2D9CDB" }}
+                />
+              </div>
+            </div>
           ))}
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-3">
-          <div className="grid gap-4 lg:col-span-2">
-            <Card className="border-0 shadow-lg rounded-2xl bg-white/95 backdrop-blur-sm">
-              <CardHeader className="border-b border-gray-200 pb-4">
-                <CardTitle className="text-lg font-semibold text-gray-900">Khóa học có sẵn</CardTitle>
-              </CardHeader>
-              <CardContent className="pt-4">
-                {loading ? (
-                  <div className="space-y-3">
-                    {[1, 2, 3].map((i) => (
-                      <Skeleton key={i} className="h-28 w-full rounded-xl" />
-                    ))}
-                  </div>
-                ) : courses.length > 0 ? (
-                  <div className="space-y-3">
-                    {courses.map((course) => (
-                      <CourseListItem 
-                        key={course.id} 
-                        course={course}
-                        onClick={handleViewCourse}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center text-gray-600 py-8">
-                    <BookOpen className="h-12 w-12 mx-auto mb-3 opacity-30" />
-                    Chưa có khóa học nào.<br />
-                    Vui lòng quay lại sau!
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-          <div className="grid gap-4">
-            <QuickLinks />
-          </div>
+        <section className="grid gap-4 lg:grid-cols-1">
+          <Card className="border-0 shadow-lg rounded-2xl bg-white/95 backdrop-blur-sm">
+            <CardHeader className="border-b border-gray-200 pb-4">
+              <CardTitle className="text-lg font-semibold text-gray-900">Khóa học có sẵn</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4">
+              {loading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <Skeleton key={i} className="h-80 w-full rounded-xl" />
+                  ))}
+                </div>
+              ) : courses.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {courses.map((course) => (
+                    <CourseGridCard 
+                      key={course.id} 
+                      course={course}
+                      onClick={handleViewCourse}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center text-gray-600 py-12">
+                  <BookOpen className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                  Chưa có khóa học nào.<br />
+                  Vui lòng quay lại sau!
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </section>
       </main>
     </div>
+    
   );
 }
