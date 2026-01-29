@@ -54,6 +54,10 @@ axiosInstance.interceptors.request.use(async (config) => {
           const newToken = response.data.data.accessToken;
           localStorage.setItem('accessToken', newToken);
           token = newToken;
+          
+          config.headers = config.headers || {};
+          config.headers.Authorization = `Bearer ${newToken}`;
+          
           onRefreshed(newToken);
         } catch (error) {
           localStorage.removeItem('accessToken');
