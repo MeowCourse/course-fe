@@ -12,9 +12,6 @@ RUN ls -l ./
 RUN set -x && echo "===> Install deps"
 RUN yarn
 
-RUN set -x && echo "===> Copy tsconfig, nest-cli"
-COPY tsconfig*.json nest-cli.json ./
-
 RUN set -x && echo "===> Copy source"
 COPY src ./src
 
