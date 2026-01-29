@@ -103,16 +103,95 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="mx-auto max-w-6xl space-y-8 px-4 py-6">
+    <div className="min-h-screen bg-white overflow-hidden relative">
+      <style>{`
+        @keyframes float1 {
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          50% { transform: translateY(-20px) translateX(10px); }
+        }
+        @keyframes float2 {
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          50% { transform: translateY(-30px) translateX(-15px); }
+        }
+        @keyframes float3 {
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          50% { transform: translateY(-25px) translateX(20px); }
+        }
+        @keyframes pulse-blob {
+          0%, 100% { transform: scale(1); opacity: 0.3; }
+          50% { transform: scale(1.1); opacity: 0.15; }
+        }
+        .animated-blob-1 {
+          animation: float1 6s ease-in-out infinite;
+        }
+        .animated-blob-2 {
+          animation: float2 8s ease-in-out infinite;
+        }
+        .animated-blob-3 {
+          animation: float3 7s ease-in-out infinite;
+        }
+        .pulse-blob {
+          animation: pulse-blob 4s ease-in-out infinite;
+        }
+      `}</style>
+
+      {/* Animated Background Blobs */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Blue Blob 1 */}
+        <div 
+          className="absolute animated-blob-1 rounded-full opacity-30"
+          style={{
+            width: "400px",
+            height: "400px",
+            background: "radial-gradient(circle, #2D9CDB 0%, transparent 70%)",
+            top: "-100px",
+            left: "-100px",
+          }}
+        />
+        
+        {/* Orange Blob 2 */}
+        <div 
+          className="absolute animated-blob-2 rounded-full opacity-25"
+          style={{
+            width: "350px",
+            height: "350px",
+            background: "radial-gradient(circle, #F57C21 0%, transparent 70%)",
+            bottom: "-50px",
+            right: "-100px",
+          }}
+        />
+        
+        {/* Blue Blob 3 */}
+        <div 
+          className="absolute animated-blob-3 rounded-full opacity-20"
+          style={{
+            width: "300px",
+            height: "300px",
+            background: "radial-gradient(circle, #2D9CDB 0%, transparent 70%)",
+            top: "50%",
+            right: "-80px",
+          }}
+        />
+
+        {/* Pulsing Accent Blobs */}
+        <div 
+          className="absolute pulse-blob rounded-full"
+          style={{
+            width: "200px",
+            height: "200px",
+            background: "radial-gradient(circle, #F57C21 0%, transparent 70%)",
+            top: "20%",
+            left: "10%",
+          }}
+        />
+      </div>
+
+      <main className="mx-auto max-w-6xl space-y-8 px-4 py-6 relative z-10">
         <section className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Bảng điều khiển</h1>
-            <p className="text-sm text-muted-foreground">Tổng quan hoạt động học tập của bạn</p>
+            <h1 className="text-4xl font-bold tracking-tight text-gray-900">Bảng điều khiển</h1>
+            <p className="text-base text-gray-600 mt-2">Tổng quan hoạt động học tập của bạn</p>
           </div>
-          {/* <Button asChild>
-            <Link href="/courses">Khám phá khóa học</Link>
-          </Button> */}
         </section>
 
         <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -123,15 +202,15 @@ export default function DashboardPage() {
 
         <section className="grid gap-4 lg:grid-cols-3">
           <div className="grid gap-4 lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Khóa học có sẵn</CardTitle>
+            <Card className="border-0 shadow-lg rounded-2xl bg-white/95 backdrop-blur-sm">
+              <CardHeader className="border-b border-gray-200 pb-4">
+                <CardTitle className="text-lg font-semibold text-gray-900">Khóa học có sẵn</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-4">
                 {loading ? (
                   <div className="space-y-3">
                     {[1, 2, 3].map((i) => (
-                      <Skeleton key={i} className="h-28 w-full" />
+                      <Skeleton key={i} className="h-28 w-full rounded-xl" />
                     ))}
                   </div>
                 ) : courses.length > 0 ? (
@@ -145,7 +224,8 @@ export default function DashboardPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center text-muted-foreground py-8">
+                  <div className="text-center text-gray-600 py-8">
+                    <BookOpen className="h-12 w-12 mx-auto mb-3 opacity-30" />
                     Chưa có khóa học nào.<br />
                     Vui lòng quay lại sau!
                   </div>
@@ -155,24 +235,6 @@ export default function DashboardPage() {
           </div>
           <div className="grid gap-4">
             <QuickLinks />
-            {/* <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Gợi ý cho bạn</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {courses.slice(0, 2).map((c) => (
-                  <Link key={c.id} href={`/courses/${c.id}`} className="group block">
-                    <div className="flex items-center justify-between rounded-lg border p-3 group-hover:bg-accent">
-                      <div className="space-y-0.5">
-                        <div className="font-medium">{c.title}</div>
-                        <div className="text-xs text-muted-foreground">{c.category}</div>
-                      </div>
-                      <span className="text-xs text-muted-foreground">{c.lessons} bài học</span>
-                    </div>
-                  </Link>
-                ))}
-              </CardContent>
-            </Card> */}
           </div>
         </section>
       </main>

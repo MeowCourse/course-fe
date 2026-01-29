@@ -34,13 +34,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
 (function () {
-  var key = 'theme';
   var el = document.documentElement;
-  var saved = null;
-  try { saved = localStorage.getItem(key); } catch (e) {}
-  var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var dark = saved ? saved === 'dark' : systemDark;
-  el.classList.toggle('dark', dark);
+  el.classList.remove('dark');
 })()`,
           }}
         />

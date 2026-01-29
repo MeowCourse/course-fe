@@ -39,6 +39,7 @@ export interface Course {
   commentCount: number;
   rating: number;
   chapters: Chapter[];
+  status: string;
 }
 
 // Pagination Metadata Interfaces

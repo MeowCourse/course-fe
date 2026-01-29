@@ -1,3 +1,4 @@
+
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '@/store';
 import { signIn, type SignInDto, type SignInResponse, type UserDto } from './auth.api';
@@ -106,5 +107,6 @@ const authSlice = createSlice({
 export const { logout, setCredentials, hydrate } = authSlice.actions;
 
 export const selectAuth = (state: RootState) => state.auth;
+
 
 export default authSlice.reducer;

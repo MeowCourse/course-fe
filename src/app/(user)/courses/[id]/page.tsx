@@ -151,23 +151,70 @@ export default function UserCourseDetailPage() {
             <Badge variant={course.isPublic ? "default" : "secondary"}>
               {course.isPublic ? "Công khai" : "Riêng tư"}
             </Badge>
-            <Button 
-              onClick={handleEnrollCourse}
-              disabled={isEnrolling}
-              className="relative overflow-hidden group bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold px-6 py-2 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 gap-2"
-            >
-              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
-              <LogIn className="h-4 w-4" />
-              <span className="relative">{isEnrolling ? "Đang đăng ký..." : "Đăng ký khóa học"}</span>
-            </Button>
-            <Button 
-              onClick={() => setIsRequestTestOpen(true)} 
-              className="relative overflow-hidden group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-6 py-2 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 gap-2"
-            >
-              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
-              <Zap className="h-4 w-4 group-hover:animate-pulse" />
-              <span className="relative">Request To Test</span>
-            </Button>
+            
+            {/* Status Badge */}
+            {course.status && (
+              <Badge 
+                variant={
+                  course.status === "CERTIFIED" 
+                    ? "default" 
+                    : course.status === "REQUESTED" 
+                    ? "secondary"
+                    : "outline"
+                }
+              >
+                {course.status === "NOT_ENROLLED" && "Chưa tham gia"}
+                {course.status === "ENROLLED" && "Đã tham gia"}
+                {course.status === "REQUESTED" && "Đang chờ xét duyệt"}
+                {course.status === "CERTIFIED" && "Đã hoàn thành"}
+              </Badge>
+            )}
+            
+            {/* Enroll/Status Button */}
+            {course.status === "NOT_ENROLLED" && (
+              <Button 
+                onClick={handleEnrollCourse}
+                disabled={isEnrolling}
+                className="relative overflow-hidden group bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold px-6 py-2 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 gap-2"
+              >
+                <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
+                <LogIn className="h-4 w-4" />
+                <span className="relative">{isEnrolling ? "Đang đăng ký..." : "Đăng ký khóa học"}</span>
+              </Button>
+            )}
+            
+            {course.status === "REQUESTED" && (
+              <Button 
+                disabled
+                className="relative overflow-hidden group bg-gradient-to-r from-yellow-600 to-orange-600 text-white font-semibold px-6 py-2 shadow-lg gap-2 opacity-75 cursor-not-allowed"
+              >
+                <Zap className="h-4 w-4" />
+                <span className="relative">Đang chờ xét duyệt</span>
+              </Button>
+            )}
+            
+            {course.status === "CERTIFIED" && (
+              <Button 
+                disabled
+                className="relative overflow-hidden group bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold px-6 py-2 shadow-lg gap-2 opacity-75 cursor-not-allowed"
+              >
+                <Star className="h-4 w-4" />
+                <span className="relative">Đã hoàn thành</span>
+              </Button>
+            )}
+            
+            {/* Request to Test Button - Show for ENROLLED and CERTIFIED */}
+            {(course.status === "ENROLLED" || course.status === "CERTIFIED") && (
+              <Button 
+                onClick={() => setIsRequestTestOpen(true)}
+                disabled={course.status === "CERTIFIED"}
+                className="relative overflow-hidden group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-6 py-2 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
+                <Zap className="h-4 w-4 group-hover:animate-pulse" />
+                <span className="relative">Request To Test</span>
+              </Button>
+            )}
           </div>
         </div>
 

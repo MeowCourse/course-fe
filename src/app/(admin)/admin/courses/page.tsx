@@ -203,8 +203,8 @@ export default function CourseManagementPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Quản lý khóa học</h1>
-          <p className="text-muted-foreground">Tạo, chỉnh sửa và quản lý các khóa học</p>
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900">Quản lý khóa học</h1>
+          <p className="text-gray-600 mt-2 text-base">Tạo, chỉnh sửa và quản lý các khóa học</p>
         </div>
 
       </div>
@@ -236,9 +236,9 @@ export default function CourseManagementPage() {
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl bg-white border-gray-200">
           <DialogHeader>
-            <DialogTitle>Chỉnh sửa khóa học</DialogTitle>
+            <DialogTitle className="text-gray-900 text-xl font-bold">Chỉnh sửa khóa học</DialogTitle>
           </DialogHeader>
           <CourseForm
             form={form}

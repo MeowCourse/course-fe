@@ -1,6 +1,6 @@
+
 'use client';
 
-import { FileMetadata } from '@/modules/library/library.api';
 import {
   Table,
   TableBody,
@@ -13,8 +13,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { FileText, Eye, Download } from 'lucide-react';
-import { useState, useEffect } from 'react';
 import { getMediaFile } from '@/lib/storage.api';
+import { useImageLoader } from '@/hooks/useImageLoader';
+import { FileMetadata } from '@/modules/library/types';
 
 interface DocumentsTableProps {
   documents: FileMetadata[];
@@ -22,41 +23,8 @@ interface DocumentsTableProps {
 }
 
 export function DocumentsTable({ documents }: DocumentsTableProps) {
-  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
-
-  // Fetch images for documents with thumbnailId
-  useEffect(() => {
-    const fetchImages = async () => {
-      const newImageUrls: Record<string, string> = {};
-      
-      for (const doc of documents) {
-        if (doc.thumbnailId && !imageUrls[doc.thumbnailId]) {
-          try {
-            const blob = await getMediaFile(doc.thumbnailId, 'image');
-            const url = URL.createObjectURL(blob);
-            newImageUrls[doc.thumbnailId] = url;
-          } catch (error) {
-            console.error('Error fetching image:', error);
-          }
-        }
-      }
-      
-      if (Object.keys(newImageUrls).length > 0) {
-        setImageUrls(prev => ({ ...prev, ...newImageUrls }));
-      }
-    };
-
-    fetchImages();
-
-    // Cleanup function to revoke object URLs
-    return () => {
-      Object.values(imageUrls).forEach(url => {
-        if (url.startsWith('blob:')) {
-          URL.revokeObjectURL(url);
-        }
-      });
-    };
-  }, [documents, imageUrls]);
+  const thumbnailIds = documents.map(doc => doc.thumbnailId).filter(Boolean) as string[];
+  const imageUrls = useImageLoader(thumbnailIds);
 
   const handleViewPDF = async (fileId: string) => {
     try {
@@ -100,8 +68,8 @@ export function DocumentsTable({ documents }: DocumentsTableProps) {
         <TableHeader>
           <TableRow>
             <TableHead>Thumbnail</TableHead>
-            <TableHead>Tài liệu</TableHead>
-            <TableHead>Trạng thái</TableHead>
+            <TableHead>Tên file</TableHead>
+            <TableHead>Thông tin</TableHead>
             <TableHead className="text-right">Thao tác</TableHead>
           </TableRow>
         </TableHeader>
@@ -128,8 +96,8 @@ export function DocumentsTable({ documents }: DocumentsTableProps) {
                 )}
               </TableCell>
               <TableCell className="font-medium">
-                <div className="max-w-[200px] truncate" title={`Tài liệu ${index + 1}`}>
-                  Tài liệu {index + 1}
+                <div className="max-w-[200px] truncate" title={doc.name}>
+                  {doc.name}
                 </div>
               </TableCell>
               <TableCell>
@@ -137,9 +105,12 @@ export function DocumentsTable({ documents }: DocumentsTableProps) {
                   <Badge variant={doc.thumbnailId ? 'default' : 'secondary'}>
                     {doc.thumbnailId ? 'Có thumbnail' : 'Chưa có thumbnail'}
                   </Badge>
-                  <Badge variant={doc.id ? 'default' : 'secondary'}>
-                    {doc.id ? 'Có PDF' : 'Chưa có PDF'}
+                  <Badge variant="outline">
+                    {doc.mimeType}
                   </Badge>
+                  <span className="text-xs text-gray-500">
+                    {(doc.size / 1024 / 1024).toFixed(2)} MB
+                  </span>
                 </div>
               </TableCell>
               <TableCell className="text-right">

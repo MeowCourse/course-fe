@@ -53,11 +53,25 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <Sidebar collapsible="icon">
+    <>
+      <style>{`
+        [data-sidebar] {
+          background-color: #FFFFFF !important;
+          border-right: 1px solid #E5E7EB;
+          color: #1F2937 !important;
+        }
+        .sidebar-menu-button {
+          color: #374151 !important;
+        }
+        .sidebar-menu-button:hover {
+          color: #1F2937 !important;
+        }
+      `}</style>
+      <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-2 px-4 py-2">
           <Image src="/logo.png" alt="ITMC Courses" width={32} height={32} className="h-8 w-8 rounded-full" />
-          <span className="font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+          <span className="font-bold text-sidebar-foreground group-data-[collapsible=icon]:hidden" style={{ color: "#2D9CDB" }}>
             ITMC Courses Admin
           </span>
         </div>
@@ -65,14 +79,19 @@ export function AdminSidebar() {
       
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Quản trị</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-gray-900 font-bold text-sm">Quản trị</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => {
                 const isActive = pathname === item.url;
                 return (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={isActive}>
+                    <SidebarMenuButton 
+                      asChild 
+                      isActive={isActive}
+                      className={isActive ? "bg-blue-100 text-gray-900" : "text-gray-700 hover:text-gray-900"}
+                      style={isActive ? { color: "#2D9CDB" } : {}}
+                    >
                       <Link href={item.url}>
                         <item.icon className="size-4" />
                         <span>{item.title}</span>
@@ -89,7 +108,7 @@ export function AdminSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild>
+            <SidebarMenuButton asChild style={{ color: "#2D9CDB" }}>
               <Link href="/">
                 <Home className="size-4" />
                 <span>Về trang chính</span>
@@ -99,7 +118,7 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <Button
               variant="ghost"
-              className="w-full justify-start px-2 py-1.5 h-8 font-normal"
+              className="w-full justify-start px-2 py-1.5 h-8 font-normal text-red-600 hover:bg-red-50"
               onClick={() => {
                 localStorage.removeItem('accessToken');
                 window.location.href = '/auth/login';
@@ -114,5 +133,6 @@ export function AdminSidebar() {
       
       <SidebarRail />
     </Sidebar>
+    </>
   );
 }
