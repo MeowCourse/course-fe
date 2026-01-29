@@ -31,6 +31,7 @@ import { ConfirmDeleteCourseDialog } from "../../admin/course/components/Confirm
 import { formatDuration } from "@/lib/time";
 import { fetchCourseById } from "../course.thunks";
 import { useRouter } from "next/navigation";
+import { getThumbnailUrl } from "@/lib/thumbnail";
 
 interface CourseCardProps {
   course: Course;
@@ -57,7 +58,7 @@ export function CourseCard({ course }: CourseCardProps) {
   const imageUrls = useImageLoader(thumbnailIds);
   const imageUrl = course.thumbnailId
     ? imageUrls[course.thumbnailId]
-    : undefined;
+    : getThumbnailUrl(course.thumbnailId);
 
   const dispatch = useDispatch<AppDispatch>();
   const [isDeleting, setIsDeleting] = useState(false);

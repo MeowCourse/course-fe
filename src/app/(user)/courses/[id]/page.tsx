@@ -27,6 +27,8 @@ import { ArrowLeft, BookOpen, Clock, Users, Star, Zap, LogIn } from "lucide-reac
 import { getCourseById, Course as APICourse } from "@/modules/admin/course/course.api";
 import { requestToTest } from "@/modules/user/user.api";
 import { enrollCourse } from "@/modules/user/course/course.api";
+import { getThumbnailUrl } from "@/lib/thumbnail";
+import Image from "next/image";
 
 const gradients = [
   "from-blue-500 to-cyan-500",
@@ -222,15 +224,27 @@ export default function UserCourseDetailPage() {
         <Card>
           <CardContent className="p-6">
             <div className="flex flex-col md:flex-row gap-8">
-              {/* Course Gradient Thumbnail */}
+              {/* Course Thumbnail */}
               <div className="flex-shrink-0">
-                <div className={`w-48 h-48 bg-gradient-to-br ${getGradient(course.id)} rounded-lg flex items-center justify-center shadow-lg`}>
-                  <div className="text-center px-4">
-                    <h2 className="text-white font-bold text-2xl line-clamp-4 break-words">
-                      {course.title}
-                    </h2>
+                {course.thumbnailId ? (
+                  <div className="relative w-48 h-48 rounded-lg overflow-hidden shadow-lg">
+                    <Image
+                      src={getThumbnailUrl(course.thumbnailId) || ""}
+                      alt={course.title}
+                      fill
+                      className="object-cover"
+                      priority
+                    />
                   </div>
-                </div>
+                ) : (
+                  <div className={`w-48 h-48 bg-gradient-to-br ${getGradient(course.id)} rounded-lg flex items-center justify-center shadow-lg`}>
+                    <div className="text-center px-4">
+                      <h2 className="text-white font-bold text-2xl line-clamp-4 break-words">
+                        {course.title}
+                      </h2>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Course Information */}
