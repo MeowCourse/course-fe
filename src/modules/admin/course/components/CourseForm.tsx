@@ -33,8 +33,8 @@ interface CourseFormProps {
 
 export function CourseForm({ form, onSubmit, loading, isEdit = false, currentThumbnail }: CourseFormProps) {
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(
-    currentThumbnail?.startsWith('http') ? currentThumbnail : 
-    currentThumbnail ? getThumbnailUrl(currentThumbnail) : null
+    currentThumbnail && currentThumbnail.startsWith('http') ? currentThumbnail : 
+    currentThumbnail ? getThumbnailUrl(currentThumbnail) ?? null : null
   );
 
   const handleThumbnailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
