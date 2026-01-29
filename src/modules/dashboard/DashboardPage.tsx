@@ -16,7 +16,7 @@ const quickAccessLinks = [
     id: "my-courses",
     label: "Khóa học của tôi",
     icon: BookOpen,
-    href: "/courses",
+    href: "/my-courses",
   },
   {
     id: "certificates",
@@ -71,7 +71,13 @@ export default function DashboardPage() {
     router.push(`/courses/${courseId}`);
   };
 
-  const handleQuickAccessClick = (href: string) => {
+  const handleQuickAccessClick = (href: string, id: string) => {
+    // Features under development
+    if (id === "certificates" || id === "request-to-test") {
+      const featureName = id === "certificates" ? "Chứng chỉ" : "Yêu cầu thi";
+      alert(`Tính năng "${featureName}" đang được phát triển. Vui lòng quay lại sau!`);
+      return;
+    }
     router.push(href);
   };
 
@@ -188,7 +194,7 @@ export default function DashboardPage() {
           {quickAccessLinks.map(({ id, label, icon: Icon, href }) => (
             <div
               key={id}
-              onClick={() => handleQuickAccessClick(href)}
+              onClick={() => handleQuickAccessClick(href, id)}
               className="quick-access-btn cursor-pointer group relative flex flex-col items-center justify-center gap-3 rounded-2xl border-2 p-5 bg-white transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 overflow-hidden"
               style={{ 
                 borderColor: id === "library" ? "#F57C21" : id === "certificates" ? "#9C27B0" : id === "request-to-test" ? "#FF6B6B" : "#2D9CDB"
