@@ -7,6 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { DialogFooter } from "@/components/ui/dialog";
 import { UseFormReturn } from "react-hook-form";
+import { useState } from "react";
+import Image from "next/image";
+import { getThumbnailUrl } from "@/lib/thumbnail";
 
 interface CourseFormData {
   title: string;
@@ -17,6 +20,7 @@ interface CourseFormData {
   price: number;
   category: string;
   status: string;
+  thumbnail?: File;
 }
 
 interface CourseFormProps {
@@ -24,9 +28,41 @@ interface CourseFormProps {
   onSubmit: (data: CourseFormData) => void;
   loading: boolean;
   isEdit?: boolean;
+  currentThumbnail?: string;
 }
 
-export function CourseForm({ form, onSubmit, loading, isEdit = false }: CourseFormProps) {
+export function CourseForm({ form, onSubmit, loading, isEdit = false, currentThumbnail }: CourseFormProps) {
+  const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(
+    currentThumbnail?.startsWith('http') ? currentThumbnail : 
+    currentThumbnail ? getThumbnailUrl(currentThumbnail) : null
+  );
+
+  const handleThumbnailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        alert('Vui lòng chọn một tệp hình ảnh');
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('Kích thước tệp không được vượt quá 5MB');
+        return;
+      }
+
+      form.setValue('thumbnail', file);
+
+      // Create preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setThumbnailPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       <div className="grid gap-4">
@@ -47,6 +83,30 @@ export function CourseForm({ form, onSubmit, loading, isEdit = false }: CourseFo
             placeholder="Nhập mô tả khóa học"
             rows={3}
           />
+        </div>
+
+        <div className="grid gap-2">
+          <Label htmlFor="thumbnail">Ảnh thu nhỏ</Label>
+          <div className="flex flex-col gap-3">
+            <Input
+              id="thumbnail"
+              type="file"
+              accept="image/*"
+              onChange={handleThumbnailChange}
+              disabled={loading}
+              className="cursor-pointer"
+            />
+            {thumbnailPreview && (
+              <div className="relative w-full h-40 border rounded-lg overflow-hidden">
+                <Image
+                  src={thumbnailPreview}
+                  alt="Thumbnail preview"
+                  fill
+                  className="object-cover"
+                />
+              </div>
+            )}
+          </div>
         </div>
         
         <div className="grid grid-cols-2 gap-4">

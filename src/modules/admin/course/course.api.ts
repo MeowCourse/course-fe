@@ -81,7 +81,7 @@ export interface CreateCourseRequest {
   title: string;
   description: string;
   headline: string;
-  thumbnailId: string;
+  thumbnail?: File;
   isPublic: boolean;
   tags?: string[];
   membersId?: string[];
@@ -127,13 +127,62 @@ export const getCourseById = async (id: string): Promise<Course> => {
 
 // Create new course
 export const createCourse = async (data: CreateCourseRequest): Promise<Course> => {
-  const response = await axiosInstance.post('/courses', data);
+  const formData = new FormData();
+  
+  // Create payload object with course data
+  const payload = {
+    title: data.title,
+    description: data.description,
+    headline: data.headline,
+    isPublic: data.isPublic,
+    tags: data.tags || [],
+    membersId: data.membersId || [],
+    chapters: data.chapters || [],
+  };
+  
+  // Add payload as JSON string
+  formData.append('payload', JSON.stringify(payload));
+  
+  // Add thumbnail file if provided
+  if (data.thumbnail instanceof File) {
+    formData.append('file', data.thumbnail);
+  }
+  
+  const response = await axiosInstance.post('/courses', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
   return response.data;
 };
 
 // Update course
 export const updateCourse = async (id: string, data: Partial<CreateCourseRequest>): Promise<Course> => {
-  const response = await axiosInstance.put(`/courses/${id}`, data);
+  const formData = new FormData();
+  
+  // Create payload object with provided data
+  const payload: any = {};
+  if (data.title !== undefined) payload.title = data.title;
+  if (data.description !== undefined) payload.description = data.description;
+  if (data.headline !== undefined) payload.headline = data.headline;
+  if (data.isPublic !== undefined) payload.isPublic = data.isPublic;
+  if (data.tags !== undefined) payload.tags = data.tags;
+  if (data.membersId !== undefined) payload.membersId = data.membersId;
+  if (data.chapters !== undefined) payload.chapters = data.chapters;
+  
+  // Add payload as JSON string
+  formData.append('payload', JSON.stringify(payload));
+  
+  // Add thumbnail file if provided
+  if (data.thumbnail instanceof File) {
+    formData.append('file', data.thumbnail);
+  }
+  
+  const response = await axiosInstance.put(`/courses/${id}`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
   return response.data;
 };
 

@@ -12,6 +12,7 @@ import {
 import { CourseTable, CourseFilters, CourseForm, type CourseFormData } from "@/modules/admin/course/components";
 import { Course } from "@/modules/admin/types/course";
 import { getCourses, createCourse, updateCourse, deleteCourse, Course as APICourse, Chapter } from "@/modules/admin/course/course.api";
+import { getThumbnailUrl } from "@/lib/thumbnail";
 
 export default function CourseManagementPage() {
   const router = useRouter();
@@ -56,7 +57,7 @@ export default function CourseManagementPage() {
         category: apiCourse.tags?.[0] || "programming",
         level: "beginner" as const, // API doesn't have level, using default
         price: 0, // API doesn't have price, using default
-        thumbnail: apiCourse.thumbnailId ? `/api/storage/${apiCourse.thumbnailId}` : "/courses/default.jpg",
+        thumbnail: getThumbnailUrl(apiCourse.thumbnailId) || "/courses/default.jpg",
         instructor: {
           id: apiCourse.createdBy,
           name: "Instructor", // API doesn't provide instructor name
@@ -104,8 +105,8 @@ export default function CourseManagementPage() {
       const newCourse = await createCourse({
         title: data.title,
         description: data.description,
-        headline: data.title, // Use title as headline
-        thumbnailId: "", // Empty for now - can be updated later with file upload
+        headline: data.title,
+        thumbnail: data.thumbnail, // Pass File object
         isPublic: data.status === "published",
         tags: data.category ? [data.category] : [],
         chapters: []
@@ -136,7 +137,8 @@ export default function CourseManagementPage() {
       const updatedCourse = await updateCourse(selectedCourse.id, {
         title: data.title,
         description: data.description,
-        headline: data.title, // Use title as headline
+        headline: data.title,
+        thumbnail: data.thumbnail, // Pass File object if new thumbnail selected
         isPublic: data.status === "published",
         tags: data.category ? [data.category] : [],
       });
@@ -244,6 +246,7 @@ export default function CourseManagementPage() {
             form={form}
             onSubmit={handleEditCourse}
             loading={loading}
+            currentThumbnail={selectedCourse?.thumbnail}
             isEdit={true}
           />
         </DialogContent>

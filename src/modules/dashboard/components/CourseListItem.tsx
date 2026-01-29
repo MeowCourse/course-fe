@@ -4,6 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BookOpen, Clock, Users, Star } from "lucide-react";
 import { Course as APICourse } from "@/modules/admin/course/course.api";
+import { getThumbnailUrl } from "@/lib/thumbnail";
+import Image from "next/image";
 
 interface CourseListItemProps {
   course: APICourse;
@@ -41,15 +43,26 @@ export function CourseListItem({ course, onClick }: CourseListItemProps) {
     >
       <CardContent className="p-5">
         <div className="flex gap-4">
-          {/* Thumbnail with Gradient */}
+          {/* Thumbnail with Image or Gradient */}
           <div className="flex-shrink-0">
-            <div className={`w-28 h-28 bg-gradient-to-br ${getGradient(course.id)} rounded-xl flex items-center justify-center overflow-hidden shadow-md`}>
-              <div className="text-center px-2">
-                <p className="text-white font-semibold text-xs line-clamp-3 break-words">
-                  {course.title}
-                </p>
+            {course.thumbnailId ? (
+              <div className="relative w-28 h-28 rounded-xl overflow-hidden shadow-md">
+                <Image
+                  src={getThumbnailUrl(course.thumbnailId) || ""}
+                  alt={course.title}
+                  fill
+                  className="object-cover"
+                />
               </div>
-            </div>
+            ) : (
+              <div className={`w-28 h-28 bg-gradient-to-br ${getGradient(course.id)} rounded-xl flex items-center justify-center overflow-hidden shadow-md`}>
+                <div className="text-center px-2">
+                  <p className="text-white font-semibold text-xs line-clamp-3 break-words">
+                    {course.title}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Content */}
