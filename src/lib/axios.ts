@@ -1,10 +1,6 @@
-import axios, { InternalAxiosRequestConfig } from 'axios';
+import axios from 'axios';
 
 export const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
-});
-
-const refreshClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
 });
 
@@ -38,47 +34,61 @@ const addRefreshSubscriber = (callback: (token: string) => void) => {
   refreshSubscribers.push(callback);
 };
 
-axiosInstance.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
-  if (typeof window === 'undefined') return config;
-
-  let token = localStorage.getItem('accessToken');
-
-  if (token && isTokenExpiredOrExpiring(token)) {
-    if (!isRefreshing) {
-      isRefreshing = true;
-      try {
-        const response = await refreshClient.post(
-          '/auth/refresh-token',
-          {},
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-
-        const newToken = response.data.data.accessToken;
-        localStorage.setItem('accessToken', newToken);
-        token = newToken;
-        onRefreshed(newToken);
-      } catch (error) {
-        localStorage.removeItem('accessToken');
-        window.location.href = '/login';
-        return Promise.reject(error);
-      } finally {
-        isRefreshing = false;
-      }
-    } else {
-      return new Promise((resolve) => {
-        addRefreshSubscriber((newToken: string) => {
-          config.headers = config.headers || {};
-          config.headers.Authorization = `Bearer ${newToken}`;
-          resolve(config);
+axiosInstance.interceptors.request.use(async (config) => {
+  if (typeof window !== 'undefined') {
+    let token = localStorage.getItem('accessToken');
+    
+    if (token && isTokenExpiredOrExpiring(token)) {
+      if (!isRefreshing) {
+        isRefreshing = true;
+        try {
+          const response = await axios.post(
+            `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh-token`,
+            {},
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+          const newToken = response.data.data.accessToken;
+          localStorage.setItem('accessToken', newToken);
+          token = newToken;
+          onRefreshed(newToken);
+        } catch (error) {
+          localStorage.removeItem('accessToken');
+          window.location.href = '/login';
+          return Promise.reject(error);
+        } finally {
+          isRefreshing = false;
+        }
+      } else {
+        // Wait for token refresh to complete
+        return new Promise((resolve) => {
+          addRefreshSubscriber((newToken: string) => {
+            config.headers = config.headers || {};
+            config.headers.Authorization = `Bearer ${newToken}`;
+            resolve(config);
+          });
         });
-      });
+      }
+    }
+    
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
     }
   }
-
-  if (token) {
-    config.headers = config.headers || {};
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-
   return config;
 });
+
+// Automatically extract data from response
+axiosInstance.interceptors.response.use(
+  (res) => {
+    if (res.config.responseType === 'blob' || res.config.responseType === 'arraybuffer') {
+      return res;
+    }
+    return res.data;
+  },
+  (error) => Promise.reject(error)
+);
