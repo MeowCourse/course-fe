@@ -25,7 +25,11 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 
-RUN yarn build
+RUN --mount=type=secret,id=env \
+  if [ -f /run/secrets/env ]; then \
+    set -a && . /run/secrets/env && set +a; \
+  fi && \
+  yarn build
 
 # Production image, copy all the files and run next
 FROM node:20-alpine AS runner
