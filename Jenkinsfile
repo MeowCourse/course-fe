@@ -19,7 +19,7 @@ pipeline {
         REGISTRY = 'itmchcm' 
         IMAGE    = "${REGISTRY}/itmc-course-frontend"
 
-        APP_PORT = '3000'
+        APP_PORT = '3002'
 
         // Verify should hit a real service endpoint (e.g., VIP/ingress published port).
         // If the service publishes port 3000 via node/ingress, the URL below is valid.
