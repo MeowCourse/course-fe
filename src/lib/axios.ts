@@ -3,6 +3,7 @@ import axios from 'axios';
 export const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
 });
+
 // Helper function to decode JWT and get expiry time
 const getTokenExpiry = (token: string): number | null => {
   try {
@@ -71,11 +72,14 @@ axiosInstance.interceptors.request.use(async (config) => {
           });
         });
       }
+    }
     
     if (token) {
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
-       return config;
+    }
+  }
+  return config;
 });
 
 // Automatically extract data from response
