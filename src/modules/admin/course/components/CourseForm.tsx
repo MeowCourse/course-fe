@@ -144,3 +144,4 @@ export function CourseForm({ form, onSubmit, loading, isEdit = false }: CourseFo
 }
 
 export type { CourseFormData };
+

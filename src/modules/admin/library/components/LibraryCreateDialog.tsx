@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -24,9 +25,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { createLibraryEntry, CreateLibraryRequest } from '../library.api';
-import { uploadFile } from '@/lib/storage.api';
+import { adminCreateLibrary } from '../library.thunks';
+import type { CreateAdminLibrary } from '../schema';
 import { toast } from 'sonner';
+import { useThumbnailUpload } from '@/hooks/useThumbnailUpload';
+import { useAppDispatch } from '@/store/hooks';
 
 const createLibrarySchema = z.object({
   title: z.string().min(1, 'Tiêu đề là bắt buộc'),
@@ -45,10 +48,9 @@ interface LibraryCreateDialogProps {
 }
 
 export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
+  const dispatch = useAppDispatch();
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [thumbnailPreview, setThumbnailPreview] = useState<string | null>('');
-  const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
 
   const form = useForm<CreateLibraryFormData>({
     resolver: zodResolver(createLibrarySchema),
@@ -58,38 +60,10 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
       thumbnailId: undefined
     },
   });
-  
-  const handleThumbnailChange = async (file: File | undefined) => {
-    if (file) {
-      try {
-        setIsUploadingThumbnail(true);
-        
-        // Show preview immediately
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          setThumbnailPreview(e.target?.result as string);
-        };
-        reader.readAsDataURL(file);
-        
-        // Upload file to storage
-        const uploadResponse = await uploadFile(file);
-        console.log('Upload response:', uploadResponse);
-        form.setValue('thumbnailId', uploadResponse.objectKey);
-        console.log('Form values:', form.getValues());
-        toast.success('Upload thumbnail thành công!');
-      } catch (error) {
-        toast.error('Có lỗi xảy ra khi upload thumbnail');
-        console.error('Error uploading thumbnail:', error);
-        setThumbnailPreview(null);
-        form.setValue('thumbnailId', '');
-      } finally {
-        setIsUploadingThumbnail(false);
-      }
-    } else {
-      setThumbnailPreview(null);
-      form.setValue('thumbnailId', undefined);
-    }
-  };
+
+  const { thumbnailPreview, isUploadingThumbnail, handleThumbnailChange, resetThumbnail } = useThumbnailUpload({
+    onThumbnailIdChange: (id) => form.setValue('thumbnailId', id),
+  });
 
   const onSubmit = async (data: CreateLibraryFormData) => {
     try {
@@ -101,19 +75,18 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
         return;
       }
       
-      const requestData: CreateLibraryRequest = {
+      const requestData: CreateAdminLibrary = {
         title: data.title,
         thumbnailId: data.thumbnailId,
         visible: data.visible,
       };
       
-      console.log('Creating library with data:', requestData);
-      await createLibraryEntry(requestData);
+  await dispatch(adminCreateLibrary(requestData)).unwrap();
       toast.success('Tạo thư viện thành công!');
       form.reset();
-      setThumbnailPreview(null);
-      setOpen(false);
-      onSuccess?.();
+      resetThumbnail();
+  setOpen(false);
+  onSuccess?.();
     } catch (error) {
       toast.error('Có lỗi xảy ra khi tạo thư viện');
       console.error('Error creating library:', error);
@@ -124,7 +97,7 @@ export function LibraryCreateDialog({ onSuccess }: LibraryCreateDialogProps) {
 
   const resetForm = () => {
     form.reset();
-    setThumbnailPreview(null);
+    resetThumbnail();
   };
 
   return (

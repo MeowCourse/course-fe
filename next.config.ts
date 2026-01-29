@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Hot reload config
+  onDemandEntries: {
+    maxInactiveAge: 60 * 1000,
+    pagesBufferLength: 5,
+  },
   images: {
     remotePatterns: [
       {
@@ -10,6 +15,19 @@ const nextConfig: NextConfig = {
         pathname: '/storage/get/**',
       },
     ],
+  },
+  webpack: (config, { isServer }) => {
+    config.resolve.alias.canvas = false;
+    
+    // Enable watch mode
+    if (!isServer) {
+      config.watchOptions = {
+        poll: 1000,
+        aggregateTimeout: 300,
+      };
+    }
+    
+    return config;
   },
 };
 

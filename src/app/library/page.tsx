@@ -1,74 +1,31 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import { BookOpen, FileText } from 'lucide-react';
-import Image from 'next/image';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useEffect } from 'react';
+import { BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { getLibraryDocuments, LibraryDocument } from '../../modules/library/library.api';
-import { getMediaFile } from '@/lib/storage.api';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { fetchLibraries } from '@/modules/library/library.thunks';
+import LibraryCard from '@/modules/library/components/LibraryCard';
+import { isAdmin } from '@/lib/auth-utils';
+import { LibraryCreateDialog } from '@/modules/admin/library/components/LibraryCreateDialog';
+import { useImageLoader } from '@/hooks/useImageLoader';
 
 export default function LibraryPage() {
-  const [libraries, setLibraries] = useState<LibraryDocument[]>([]);
-  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
+  const { libraries, loading, error } = useAppSelector((state) => state.library);
+  
+  console.log("LibraryPage libraries: ", libraries);
 
-  const fetchLibraries = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await getLibraryDocuments();
-      setLibraries(response);
-    } catch (err) {
-      console.error('Error fetching libraries:', err);
-      setError('Không thể tải danh sách thư viện. Vui lòng thử lại.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const thumbnailIds = libraries.map(lib => lib.thumbnailId).filter(Boolean) as string[];
+  const imageUrls = useImageLoader(thumbnailIds);
 
   useEffect(() => {
-    fetchLibraries();
-  }, [fetchLibraries]);
+    dispatch(fetchLibraries({}));
+  }, [dispatch]);
 
-  useEffect(() => {
-    const fetchImages = async () => {
-      const newImageUrls: Record<string, string> = {};
-      
-      for (const doc of libraries) {
-        if (doc.thumbnailId && !imageUrls[doc.thumbnailId]) {
-          try {
-            const blob = await getMediaFile(doc.thumbnailId, 'image');
-            const url = URL.createObjectURL(blob);
-            newImageUrls[doc.thumbnailId] = url;
-          } catch (error) {
-            console.error('Error fetching image:', error);
-            // Đánh dấu là lỗi để không thử tải lại
-            newImageUrls[doc.thumbnailId] = 'error';
-          }
-        }
-      }
-      
-      if (Object.keys(newImageUrls).length > 0) {
-        setImageUrls(prev => ({ ...prev, ...newImageUrls }));
-      }
-    };
-
-    if (libraries.length > 0) {
-      fetchImages();
-    }
-
-    // Hàm dọn dẹp để thu hồi các object URL
-    return () => {
-      Object.values(imageUrls).forEach(url => {
-        if (url.startsWith('blob:')) {
-          URL.revokeObjectURL(url);
-        }
-      });
-    };
-  }, [libraries, imageUrls]);
+  const handleRetry = () => {
+    dispatch(fetchLibraries({}));
+  };
 
   if (loading) {
     return (
@@ -91,7 +48,7 @@ export default function LibraryPage() {
             <div className="text-red-500 text-4xl mb-4">⚠️</div>
             <h3 className="text-lg font-medium mb-2">Có lỗi xảy ra</h3>
             <p className="text-muted-foreground mb-4">{error}</p>
-            <Button onClick={fetchLibraries} variant="outline">
+            <Button onClick={handleRetry} variant="outline">
               Thử lại
             </Button>
           </div>
@@ -110,6 +67,9 @@ export default function LibraryPage() {
               Chọn một thư viện để xem các tài liệu bên trong.
             </p>
           </div>
+          {isAdmin() && (
+            <LibraryCreateDialog onSuccess={() => handleRetry()} />
+          )}
         </div>
       </div>
 
@@ -122,44 +82,10 @@ export default function LibraryPage() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {libraries.map((library) => {
-            const imageUrl = library.thumbnailId ? imageUrls[library.thumbnailId] : null;
-
-            return (
-              <a href={`/library/${library.id}`} key={library.id} className="block">
-                <Card className="hover:shadow-lg transition-shadow group cursor-pointer h-full">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between">
-                      <Badge variant={library.visible ? "default" : "secondary"} className="text-xs">
-                        {library.visible ? "Công khai" : "Riêng tư"}
-                      </Badge>
-                    </div>
-                    <CardTitle className="text-base line-clamp-2 group-hover:text-primary transition-colors">
-                      {library.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="aspect-video bg-muted rounded-md overflow-hidden flex items-center justify-center">
-                      {imageUrl && imageUrl !== 'error' ? (
-                          <Image
-                            src={imageUrl}
-                            alt={library.title}
-                            width={300}
-                            height={200}
-                            className="w-full h-full object-cover"
-                          />
-                      ) : library.thumbnailId ? (
-                        <p className="text-xs text-muted-foreground">{imageUrl === 'error' ? 'Lỗi ảnh' : 'Đang tải...'}</p>
-                      ) : (
-                        <FileText className="h-8 w-8 text-muted-foreground" />
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              </a>
-            );
-          })}
+        <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {libraries.map((library) => (
+            <LibraryCard key={library.id} library={library} imageUrls={imageUrls} />
+          ))}
         </div>
       )}
     </div>

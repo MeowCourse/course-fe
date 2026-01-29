@@ -1,76 +1,66 @@
-// Library represents a collection of documents
-export type Library = {
-  id: string;
-  title: string;
-  description?: string;
-  thumbnailId?: string;
-  documentsCount: number;
-  visible: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
 
-// Document represents individual files within a library
-export type LibraryDocument = {
-  id: string;
-  title: string;
-  description?: string;
-  libraryId: string;
-  filesMetadata: {
-    id: string;
-    fileName: string;
-    fileSize: number;
-    mimeType: string;
-    thumbnailId: string | null;
-  }[];
-  thumbnailId?: string;
-  filePath?: string;
-  visible: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
+import { z } from 'zod';
 
-export type DocumentMedia = {
-  fileId: string;
-  thumbnailId: string;
-};
+// File Metadata Schema
+export const FileMetadataSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  mimeType: z.string(),
+  size: z.number(),
+  thumbnailId: z.string().nullable(),
+});
 
-export type LibraryFilters = {
-  search: string;
-  category: string;
-  type: string;
-};
+// Library Document Schema
+export const LibraryDocumentSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  thumbnailId: z.string().nullable(),
+  description: z.string().optional(),
+  updatedAt: z.string().optional(),
+  visible: z.boolean().optional(),
+});
 
-export type DocumentFilters = {
-  search: string;
-  type: string;
-};
+// Library Detail Schema (with files metadata)
+export const LibraryDetailSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  filesMetadata: z.array(FileMetadataSchema),
+  thumbnailId: z.string().nullable(),
+  visible: z.boolean(),
+  description: z.string().optional(),
+  updatedAt: z.string().optional(),
+});
 
-export type LibraryState = {
-  libraries: Library[];
-  loading: boolean;
-  error: string | null;
-  filters: LibraryFilters;
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-};
+// Pagination Schema
+export const LibraryPaginationSchema = z.object({
+  page: z.number(),
+  limit: z.number(),
+  total: z.number(),
+  totalPages: z.number(),
+  hasNext: z.boolean(),
+  hasPrev: z.boolean(),
+});
 
-export type DocumentState = {
-  documents: LibraryDocument[];
-  loading: boolean;
-  error: string | null;
-  filters: DocumentFilters;
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-};
+// Library Data Schema (wrapper with pagination)
+export const LibraryDataSchema = z.object({
+  data: z.array(LibraryDocumentSchema),
+  mode: z.string(),
+  offsetMeta: LibraryPaginationSchema,
+});
+
+// Query Schemas
+export const GetLibraryQuerySchema = z.object({
+  page: z.number().optional(),
+  limit: z.number().optional(),
+});
+
+// Type inference from schemas
+export type FileMetadata = z.infer<typeof FileMetadataSchema>;
+export type LibraryDocument = z.infer<typeof LibraryDocumentSchema>;
+export type LibraryDetail = z.infer<typeof LibraryDetailSchema>;
+export type LibraryPagination = z.infer<typeof LibraryPaginationSchema>;
+export type LibraryData = z.infer<typeof LibraryDataSchema>;
+export type GetLibraryQuery = z.infer<typeof GetLibraryQuerySchema>;
 
 export type LibraryCategory = {
   id: string;

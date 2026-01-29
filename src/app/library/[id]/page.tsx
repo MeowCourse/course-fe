@@ -1,22 +1,26 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { getLibraryDocumentById, LibraryDetail  } from '../../../modules/library/library.api';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { fetchLibraryById } from '@/modules/library/library.thunks';
 import { getMediaFile } from '@/lib/storage.api';
-
+import { isAdmin } from '@/lib/auth-utils';
+import { AddDocumentDialog } from '@/modules/admin/library/components/AddDocumentDialog';
+import '@/lib/pdfSetup.client';
+import { renderPdfToBlob } from '@/lib/pdf-render';
+import { LibraryDocumentGrid } from '@/modules/library/components/LibraryDocumentGrid';
+// import { useRouter } from 'next/navigation';
 
 export default function LibraryDetailPage() {
+  // const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { currentLibrary: library, loading, error } = useAppSelector((state) => state.library);
   const [id, setId] = useState<string | null>(null);
-  const [library, setLibrary] = useState<LibraryDetail | null>(null);
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const pathParts = window.location.pathname.split('/');
@@ -24,23 +28,10 @@ export default function LibraryDetailPage() {
     setId(docId);
   }, []);
 
-  const fetchLibraryData = useCallback(async () => {
+  const fetchLibraryData = useCallback(() => {
     if (!id) return;
-    try {
-      setLoading(true);
-      setError(null);
-      
-      // Giả sử getLibraryDocumentById trả về cấu trúc { data: { ... } }
-      const response = await getLibraryDocumentById(id);
-      setLibrary(response);
-
-    } catch (err) {
-      console.error('Error fetching library data:', err);
-      setError('Không thể tải thông tin thư viện. Vui lòng thử lại sau.');
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+    dispatch(fetchLibraryById(id));
+  }, [id, dispatch]);
 
   useEffect(() => {
     if (id) {
@@ -64,6 +55,18 @@ export default function LibraryDetailPage() {
           } catch (error) {
             console.error('Error fetching image:', error);
             newImageUrls[file.thumbnailId] = 'error';
+          }
+        } else if (!file.thumbnailId && file.mimeType === 'application/pdf' && !imageUrls[file.id]) {
+          // Render PDF thumbnail if no thumbnailId exists
+          try {
+            const pdfBlob = await getMediaFile(file.id, 'pdf');
+            const pdfFile = new File([pdfBlob], file.name || 'temp.pdf', { type: 'application/pdf' });
+            const thumbnailBlob = await renderPdfToBlob(pdfFile, 1, { width: 300, height: 200 });
+            const url = URL.createObjectURL(thumbnailBlob);
+            newImageUrls[file.id] = url;
+          } catch (error) {
+            console.error('Error rendering PDF thumbnail:', error);
+            newImageUrls[file.id] = 'error';
           }
         }
       }
@@ -128,45 +131,27 @@ export default function LibraryDetailPage() {
               </Link>
             </Button>
         </div>
-        <h1 className="text-3xl font-bold mb-2">{library.title}</h1>
-         <Badge variant={library.visible ? "default" : "secondary"} className="text-xs">
-            {library.visible ? "Công khai" : "Riêng tư"}
-        </Badge>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">{library.title}</h1>
+            <Badge variant={library.visible ? "default" : "secondary"} className="text-xs">
+              {library.visible ? "Công khai" : "Riêng tư"}
+            </Badge>
+          </div>
+          {isAdmin() && (
+            <AddDocumentDialog 
+              libraryId={library.id} 
+              onSuccess={() => fetchLibraryData()}
+            />
+          )}
+        </div>
       </div>
 
-      {/* Grid of documents */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {library.filesMetadata.map((file, index) => {
-          const imageUrl = file.thumbnailId ? imageUrls[file.thumbnailId] : null;
-
-          return (
-            <a href={`/library/${library.id}/${file.id}`} key={file.id || index} className="block">
-                <Card className="flex flex-col h-full hover:shadow-lg transition-shadow group cursor-pointer">
-                  <CardHeader>
-                      <CardTitle className="text-sm line-clamp-2 group-hover:text-primary transition-colors">Tài liệu #{index + 1}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex-grow flex flex-col justify-between">
-                    <div className="aspect-video bg-muted rounded-md overflow-hidden flex items-center justify-center mb-4">
-                      {imageUrl && imageUrl !== 'error' ? (
-                        <Image
-                           src={imageUrl}
-                           alt={`Tài liệu ${index + 1}`}
-                           width={300}
-                           height={200}
-                           className="w-full h-full object-cover"
-                         />
-                      ) : file.thumbnailId ? (
-                        <p className="text-xs text-muted-foreground">{imageUrl === 'error' ? 'Lỗi ảnh' : 'Đang tải...'}</p>
-                      ) : (
-                        <FileText className="h-8 w-8 text-muted-foreground" />
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-            </a>
-          );
-        })}
-      </div>
+      <LibraryDocumentGrid
+        libraryId={library.id}
+        filesMetadata={library.filesMetadata}
+        imageUrls={imageUrls}
+      />
     </div>
   );
 }

@@ -115,4 +115,5 @@ export function CourseFilters({
       </div>
     </div>
   );
+
 }

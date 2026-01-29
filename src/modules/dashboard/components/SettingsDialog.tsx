@@ -47,22 +47,6 @@ export default function SettingsDialog() {
         <div className="space-y-6 py-2">
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1">
-              <Label htmlFor="theme-switch">Chế độ tối</Label>
-              <p className="text-xs text-muted-foreground">Bật tắt để chuyển giữa Sáng và Tối. (Mặc định theo hệ thống)</p>
-            </div>
-            <Switch
-              id="theme-switch"
-              checked={settings.theme === 'dark'}
-              onCheckedChange={(checked) => {
-                const next: ThemeMode = checked ? 'dark' : 'light';
-                dispatch(setTheme(next));
-                applyTheme(next);
-              }}
-            />
-          </div>
-
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-1">
               <Label htmlFor="language-select">Ngôn ngữ</Label>
               <p className="text-xs text-muted-foreground">Chọn ngôn ngữ hiển thị.</p>
             </div>

@@ -50,22 +50,24 @@ export function AdminHeader() {
   const dispatch = useAppDispatch();
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+    <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12 border-b border-gray-200 bg-white/80">
       <div className="flex items-center gap-2 px-4">
-        <SidebarTrigger className="-ml-1" />
-        <Separator orientation="vertical" className="mr-2 h-4" />
+        <SidebarTrigger className="-ml-1" style={{ color: "#2D9CDB" }} />
+        <Separator orientation="vertical" className="mr-2 h-4 bg-gray-300" />
         
         <Breadcrumb>
           <BreadcrumbList>
             {breadcrumbItems.map((item, index) => (
               <div key={item.href} className="flex items-center">
-                {index > 0 && <BreadcrumbSeparator className="mx-2" />}
+                {index > 0 && <BreadcrumbSeparator className="mx-2" style={{ color: "#9CA3AF" }} />}
                 <BreadcrumbItem>
                   {index === breadcrumbItems.length - 1 ? (
-                    <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                    <BreadcrumbPage className="text-gray-900 font-semibold">{item.label}</BreadcrumbPage>
                   ) : (
                     <BreadcrumbLink asChild>
-                      <Link href={item.href}>{item.label}</Link>
+                      <Link href={item.href} style={{ color: "#2D9CDB" }} className="hover:text-blue-700">
+                        {item.label}
+                      </Link>
                     </BreadcrumbLink>
                   )}
                 </BreadcrumbItem>
@@ -76,11 +78,24 @@ export function AdminHeader() {
       </div>
       
       <div className="ml-auto flex items-center gap-2 px-4">
-        <Button variant="ghost" size="icon" aria-label="Notifications">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          aria-label="Notifications"
+          style={{ color: "#2D9CDB" }}
+          className="hover:bg-blue-50"
+        >
           <Bell className="size-4" />
         </Button>
 
-        <Button variant="ghost" size="icon" aria-label="Settings" onClick={() => dispatch(openSettings())}>
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          aria-label="Settings" 
+          onClick={() => dispatch(openSettings())}
+          style={{ color: "#2D9CDB" }}
+          className="hover:bg-blue-50"
+        >
           <Settings className="size-4" />
         </Button>
       </div>

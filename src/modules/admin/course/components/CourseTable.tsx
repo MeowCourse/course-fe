@@ -11,6 +11,7 @@ interface CourseTableProps {
   loading: boolean;
   onEdit: (course: Course) => void;
   onDelete: (courseId: string) => void;
+  onView?: (courseId: string) => void;
 }
 
 const getStatusBadge = (status: string) => {
@@ -39,7 +40,7 @@ const getLevelBadge = (level: string) => {
   }
 };
 
-export function CourseTable({ courses, loading, onEdit, onDelete }: CourseTableProps) {
+export function CourseTable({ courses, loading, onEdit, onDelete, onView }: CourseTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -59,7 +60,12 @@ export function CourseTable({ courses, loading, onEdit, onDelete }: CourseTableP
             <tr key={course.id} className="border-b">
               <td className="py-2">
                 <div>
-                  <div className="font-medium">{course.title}</div>
+                  <div 
+                    className="font-medium hover:text-primary cursor-pointer"
+                    onClick={() => onView?.(course.id)}
+                  >
+                    {course.title}
+                  </div>
                   <div className="text-xs text-muted-foreground">{course.category}</div>
                 </div>
               </td>
@@ -85,6 +91,14 @@ export function CourseTable({ courses, loading, onEdit, onDelete }: CourseTableP
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    {onView && (
+                      <>
+                        <DropdownMenuItem onClick={() => onView(course.id)}>
+                          Xem chi tiết
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                      </>
+                    )}
                     <DropdownMenuItem onClick={() => onEdit(course)}>
                       Chỉnh sửa
                     </DropdownMenuItem>

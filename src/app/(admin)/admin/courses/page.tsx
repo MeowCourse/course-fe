@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -10,87 +11,11 @@ import {
 } from "@/components/ui/dialog";
 import { CourseTable, CourseFilters, CourseForm, type CourseFormData } from "@/modules/admin/course/components";
 import { Course } from "@/modules/admin/types/course";
-
-// Mock data
-const mockCourses: Course[] = [
-  {
-    id: "1",
-    title: "Next.js 15 & React 19 từ A-Z",
-    description: "Khóa học toàn diện về Next.js và React mới nhất",
-    category: "Frontend",
-    level: "intermediate",
-    price: 1299000,
-    originalPrice: 1999000,
-    thumbnail: "/courses/nextjs.jpg",
-    instructor: {
-      id: "inst1",
-      name: "Nguyễn Văn A",
-      avatar: "/avatars/instructor1.jpg"
-    },
-    duration: 2400,
-    lessonsCount: 68,
-    studentsCount: 1234,
-    rating: 4.8,
-    reviewsCount: 156,
-    tags: ["Next.js", "React", "TypeScript"],
-    status: "published",
-    createdAt: "2024-01-15T10:00:00Z",
-    updatedAt: "2024-01-20T15:30:00Z",
-    publishedAt: "2024-01-18T09:00:00Z"
-  },
-  {
-    id: "2",
-    title: "TypeScript nâng cao trong dự án thực tế",
-    description: "Học TypeScript từ cơ bản đến nâng cao với các dự án thực tế",
-    category: "Programming",
-    level: "advanced",
-    price: 999000,
-    thumbnail: "/courses/typescript.jpg",
-    instructor: {
-      id: "inst2",
-      name: "Trần Thị B",
-      avatar: "/avatars/instructor2.jpg"
-    },
-    duration: 1800,
-    lessonsCount: 45,
-    studentsCount: 856,
-    rating: 4.9,
-    reviewsCount: 89,
-    tags: ["TypeScript", "JavaScript", "Programming"],
-    status: "published",
-    createdAt: "2024-01-10T08:00:00Z",
-    updatedAt: "2024-01-25T11:15:00Z",
-    publishedAt: "2024-01-12T10:00:00Z"
-  },
-  {
-    id: "3",
-    title: "Thiết kế UI hiện đại với Tailwind CSS v4",
-    description: "Tạo giao diện đẹp và responsive với Tailwind CSS",
-    category: "UI/UX",
-    level: "beginner",
-    price: 799000,
-    thumbnail: "/courses/tailwind.jpg",
-    instructor: {
-      id: "inst3",
-      name: "Lê Văn C",
-      avatar: "/avatars/instructor3.jpg"
-    },
-    duration: 1200,
-    lessonsCount: 32,
-    studentsCount: 567,
-    rating: 4.7,
-    reviewsCount: 67,
-    tags: ["Tailwind CSS", "CSS", "UI Design"],
-    status: "draft",
-    createdAt: "2024-01-20T14:00:00Z",
-    updatedAt: "2024-01-28T16:45:00Z"
-  }
-];
-
-
+import { getCourses, createCourse, updateCourse, deleteCourse, Course as APICourse, Chapter } from "@/modules/admin/course/course.api";
 
 export default function CourseManagementPage() {
-  const [courses, setCourses] = useState<Course[]>(mockCourses);
+  const router = useRouter();
+  const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [filterLevel, setFilterLevel] = useState<string>("all");
@@ -113,6 +38,55 @@ export default function CourseManagementPage() {
     }
   });
 
+  // Fetch courses from API
+  const fetchCourses = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await getCourses({
+        mode: 'offset',
+        page: 1,
+        limit: 10
+      });
+      
+      // Map API response to Course type
+      const mappedCourses: Course[] = response.data.map((apiCourse: APICourse) => ({
+        id: apiCourse.id,
+        title: apiCourse.title,
+        description: apiCourse.description,
+        category: apiCourse.tags?.[0] || "programming",
+        level: "beginner" as const, // API doesn't have level, using default
+        price: 0, // API doesn't have price, using default
+        thumbnail: apiCourse.thumbnailId ? `/api/storage/${apiCourse.thumbnailId}` : "/courses/default.jpg",
+        instructor: {
+          id: apiCourse.createdBy,
+          name: "Instructor", // API doesn't provide instructor name
+        },
+        duration: apiCourse.chapters?.reduce((total: number, chapter: Chapter) => 
+          total + (chapter.totalDuration || 0), 0) || 0,
+        lessonsCount: apiCourse.chapters?.reduce((total: number, chapter: Chapter) => 
+          total + (chapter.lessonMetadata?.length || 0), 0) || 0,
+        studentsCount: apiCourse.enrolledCount || 0,
+        rating: apiCourse.rating || 0,
+        reviewsCount: apiCourse.commentCount || 0,
+        tags: apiCourse.tags || [],
+        status: apiCourse.isPublic ? "published" as const : "draft" as const,
+        createdAt: apiCourse.createdAt,
+        updatedAt: apiCourse.updatedAt,
+        publishedAt: apiCourse.isPublic ? apiCourse.createdAt : undefined,
+      }));
+
+      setCourses(mappedCourses);
+    } catch (error) {
+      console.error("Failed to fetch courses:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCourses();
+  }, [fetchCourses]);
+
   const filteredCourses = courses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          course.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -125,34 +99,29 @@ export default function CourseManagementPage() {
   const handleCreateCourse = async (data: CourseFormData) => {
     try {
       setLoading(true);
-      const newCourse: Course = {
-        id: Date.now().toString(),
+      
+      // Create the course with API
+      const newCourse = await createCourse({
         title: data.title,
         description: data.description,
-        category: data.category,
-        level: data.level as 'beginner' | 'intermediate' | 'advanced',
-        price: data.price,
-        thumbnail: "/courses/default.jpg",
-        instructor: {
-          id: "inst1",
-          name: data.instructor,
-        },
-        duration: parseInt(data.duration) || 0,
-        lessonsCount: 0,
-        studentsCount: 0,
-        rating: 0,
-        reviewsCount: 0,
-        tags: [],
-        status: data.status as 'draft' | 'published' | 'archived',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        publishedAt: data.status === "published" ? new Date().toISOString() : undefined,
-      };
-      setCourses([...courses, newCourse]);
+        headline: data.title, // Use title as headline
+        thumbnailId: "", // Empty for now - can be updated later with file upload
+        isPublic: data.status === "published",
+        tags: data.category ? [data.category] : [],
+        chapters: []
+      });
+      
+      console.log("Course created successfully:", newCourse);
+      
+      // Refresh the courses list
+      await fetchCourses();
+      
+      // Close dialog and reset form
       setIsCreateDialogOpen(false);
       form.reset();
     } catch (error) {
-      console.error(error);
+      console.error("Failed to create course:", error);
+      alert("Không thể tạo khóa học. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
@@ -162,33 +131,44 @@ export default function CourseManagementPage() {
     if (!selectedCourse) return;
     try {
       setLoading(true);
-      const updatedCourses = courses.map(course => 
-        course.id === selectedCourse.id 
-          ? { 
-              ...course, 
-              title: data.title,
-              description: data.description,
-              category: data.category,
-              level: data.level as 'beginner' | 'intermediate' | 'advanced',
-              price: data.price,
-              status: data.status as 'draft' | 'published' | 'archived',
-              updatedAt: new Date().toISOString() 
-            }
-          : course
-      );
-      setCourses(updatedCourses);
+      
+      // Update the course with API
+      const updatedCourse = await updateCourse(selectedCourse.id, {
+        title: data.title,
+        description: data.description,
+        headline: data.title, // Use title as headline
+        isPublic: data.status === "published",
+        tags: data.category ? [data.category] : [],
+      });
+      
+      console.log("Course updated successfully:", updatedCourse);
+      
+      // Refresh the courses list
+      await fetchCourses();
+      
+      // Close dialog and reset form
       setIsEditDialogOpen(false);
       form.reset();
       setSelectedCourse(null);
     } catch (error) {
-      console.error(error);
+      console.error("Failed to update course:", error);
+      alert("Không thể cập nhật khóa học. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDeleteCourse = (courseId: string) => {
-    setCourses(courses.filter(course => course.id !== courseId));
+  const handleDeleteCourse = async (courseId: string) => {
+    try {
+      setLoading(true);
+      await deleteCourse(courseId);
+      // Refresh the courses list
+      await fetchCourses();
+    } catch (error) {
+      console.error("Failed to delete course:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const openEditDialog = (course: Course) => {
@@ -207,21 +187,24 @@ export default function CourseManagementPage() {
   };
 
   const handleRefresh = () => {
-    // In real app, refetch data from API
+    fetchCourses();
     setSearchTerm("");
     setFilterCategory("all");
     setFilterLevel("all");
     setFilterStatus("all");
   };
 
+  const handleViewCourse = (courseId: string) => {
+    router.push(`/admin/courses/${courseId}`);
+  };
 
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Quản lý khóa học</h1>
-          <p className="text-muted-foreground">Tạo, chỉnh sửa và quản lý các khóa học</p>
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900">Quản lý khóa học</h1>
+          <p className="text-gray-600 mt-2 text-base">Tạo, chỉnh sửa và quản lý các khóa học</p>
         </div>
 
       </div>
@@ -247,14 +230,15 @@ export default function CourseManagementPage() {
         courses={filteredCourses}
         onEdit={openEditDialog}
         onDelete={handleDeleteCourse}
+        onView={handleViewCourse}
         loading={loading}
       />
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl bg-white border-gray-200">
           <DialogHeader>
-            <DialogTitle>Chỉnh sửa khóa học</DialogTitle>
+            <DialogTitle className="text-gray-900 text-xl font-bold">Chỉnh sửa khóa học</DialogTitle>
           </DialogHeader>
           <CourseForm
             form={form}

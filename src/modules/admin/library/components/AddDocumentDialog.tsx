@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -13,11 +14,15 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Plus, Upload, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { uploadFile } from '@/lib/storage.api';
-import { addMediaToLibrary, uploadMediaToLibrary } from '../library.api';
-import Image from 'next/image';
+import { renderPdfToBlob } from '@/lib/pdf-render';
+import { adminAddMedia, adminUploadMedia } from '../library.thunks';
+import { useAppDispatch } from '@/store/hooks';
+import type { AddMediaToLibrary, UploadMediaToLibrary } from '../schema';
+import { ThumbnailUploader } from '@/components/ThumbnailUploader';
 
 interface AddDocumentDialogProps {
   libraryId: string;
@@ -25,40 +30,16 @@ interface AddDocumentDialogProps {
 }
 
 export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogProps) {
+  const dispatch = useAppDispatch();
   const [open, setOpen] = useState(false);
-  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [thumbnailBlob, setThumbnailBlob] = useState<Blob | null>(null);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
-  const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
   const [isUploadingPdf, setIsUploadingPdf] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
 
-  const handleThumbnailChange = async (file: File | undefined) => {
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      toast.error('Vui lòng chọn file ảnh hợp lệ');
-      return;
-    }
-
-    // Validate file size (5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Kích thước file không được vượt quá 5MB');
-      return;
-    }
-
-    setThumbnailFile(file);
-    
-    // Create preview
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setThumbnailPreview(e.target?.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handlePdfChange = (file: File | undefined) => {
+  const handlePdfChange = async (file: File | undefined) => {
     if (!file) return;
 
     // Validate file type
@@ -74,20 +55,26 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
     }
 
     setPdfFile(file);
-  };
 
-  const removeThumbnail = () => {
-    setThumbnailFile(null);
-    setThumbnailPreview(null);
+    try {
+      // Render first page as thumbnail
+      const thumbnailBlob = await renderPdfToBlob(file, 1, { width: 300, height: 400 });
+      setThumbnailBlob(thumbnailBlob);
+    } catch (error) {
+      console.error('Error rendering PDF thumbnail:', error);
+      toast.error('Không thể tạo thumbnail từ PDF');
+    }
   };
 
   const removePdf = () => {
     setPdfFile(null);
+    // Reset thumbnail when PDF is removed (since it was auto-generated)
+    setThumbnailBlob(null);
   };
 
   const handleSubmit = async () => {
-    if (!thumbnailFile || !pdfFile) {
-      toast.error('Vui lòng chọn cả thumbnail và file PDF');
+    if (!thumbnailBlob || !pdfFile || !title.trim()) {
+      toast.error('Vui lòng điền đầy đủ thông tin');
       return;
     }
 
@@ -95,10 +82,8 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
       setIsSubmitting(true);
       
       // Upload thumbnail
-      setIsUploadingThumbnail(true);
-      const thumbnailResponse = await uploadFile(thumbnailFile);
+      const thumbnailResponse = await uploadFile(thumbnailBlob as File);
       const thumbnailId = thumbnailResponse.objectKey;
-      setIsUploadingThumbnail(false);
       
       // Upload PDF
       setIsUploadingPdf(true);
@@ -107,24 +92,30 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
       setIsUploadingPdf(false);
       
       // Upload media to library with the PDF file
-      await uploadMediaToLibrary({
+      const uploadPayload: UploadMediaToLibrary = {
+        id: libraryId,
         file: pdfFile,
-        id: libraryId
-      });
+      };
+      await dispatch(adminUploadMedia(uploadPayload)).unwrap();
       
       toast.success('Tài liệu đã được thêm thành công');
       
       // Reset form
-      setThumbnailFile(null);
+      setThumbnailBlob(null);
       setPdfFile(null);
-      setThumbnailPreview(null);
+      setTitle('');
+      setDescription('');
       setOpen(false);
 
-      addMediaToLibrary({
+      // Add media metadata
+      const addMediaPayload: AddMediaToLibrary = {
+        id: libraryId,
         fileId: fileId,
         thumbnailId: thumbnailId,
-        id: libraryId
-      });
+        title: title.trim(),
+        description: description.trim() || undefined,
+      };
+      await dispatch(adminAddMedia(addMediaPayload)).unwrap();
       
       // Call success callback
       onSuccess?.();
@@ -133,7 +124,6 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
       toast.error('Không thể thêm tài liệu');
     } finally {
       setIsSubmitting(false);
-      setIsUploadingThumbnail(false);
       setIsUploadingPdf(false);
     }
   };
@@ -150,68 +140,57 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
         <DialogHeader>
           <DialogTitle>Thêm tài liệu mới</DialogTitle>
           <DialogDescription>
-            Tải lên thumbnail và file PDF cho tài liệu mới
+            Chọn file PDF để tự động tạo thumbnail từ trang đầu, hoặc upload thumbnail tùy chỉnh
           </DialogDescription>
         </DialogHeader>
         
         <div className="grid gap-6 py-4">
-          {/* Thumbnail Upload */}
+          {/* Title */}
           <div className="space-y-2">
-            <Label>Thumbnail *</Label>
-            {!thumbnailPreview ? (
-              <div className="flex items-center justify-center w-full">
-                <label
-                  htmlFor="thumbnail-input"
-                  className={`flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 ${
-                    isUploadingThumbnail ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                >
-                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                    <Upload className="w-8 h-8 mb-4 text-gray-500" />
-                    <p className="mb-2 text-sm text-gray-500">
-                      <span className="font-semibold">
-                        {isUploadingThumbnail ? 'Đang upload...' : 'Click để upload'}
-                      </span>{' '}
-                      thumbnail
-                    </p>
-                    <p className="text-xs text-gray-500">PNG, JPG (MAX. 5MB)</p>
-                  </div>
-                </label>
-                <Input
-                  id="thumbnail-input"
-                  type="file"
-                  className="hidden"
-                  accept="image/*"
-                  disabled={isUploadingThumbnail}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    handleThumbnailChange(file);
-                    e.currentTarget.value = '';
-                  }}
-                />
-              </div>
-            ) : (
-              <div className="relative">
-                <div className="w-full h-32 relative rounded-lg overflow-hidden border">
-                  <Image
-                    src={thumbnailPreview}
-                    alt="Thumbnail preview"
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  className="absolute top-2 right-2"
-                  onClick={removeThumbnail}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
+            <Label htmlFor="title">Tiêu đề *</Label>
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Nhập tiêu đề tài liệu"
+            />
           </div>
+
+          {/* Description */}
+          <div className="space-y-2">
+            <Label htmlFor="description">Mô tả</Label>
+            <Textarea
+              id="description"
+              value={description}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
+              placeholder="Nhập mô tả tài liệu (tùy chọn)"
+              rows={3}
+            />
+          </div>
+
+          {/* Thumbnail Upload */}
+          <ThumbnailUploader
+            previewBlob={thumbnailBlob}
+            onChangeBlob={(blob) => {
+              if (blob) {
+                // Validate file type
+                if (!blob.type.startsWith('image/')) {
+                  toast.error('Vui lòng chọn file ảnh hợp lệ');
+                  return;
+                }
+
+                // Validate file size (5MB)
+                if (blob.size > 5 * 1024 * 1024) {
+                  toast.error('Kích thước file không được vượt quá 5MB');
+                  return;
+                }
+              }
+              setThumbnailBlob(blob || null);
+            }}
+            upload={false}
+            disabled={isSubmitting}
+            inputId="thumbnail-input"
+          />
 
           {/* PDF Upload */}
           <div className="space-y-2">
@@ -278,7 +257,7 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
           </Button>
           <Button 
             onClick={handleSubmit}
-            disabled={isSubmitting || !thumbnailFile || !pdfFile}
+            disabled={isSubmitting || !thumbnailBlob || !pdfFile || !title.trim()}
           >
             {isSubmitting ? (
               <>
