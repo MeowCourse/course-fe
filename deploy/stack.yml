@@ -4,7 +4,7 @@ services:
   itmc-course-frontend:
     image: ${REGISTRY}/itmc-course-frontend:${TAG}
     env_file:
-      - /opt/stacks/itmc/.env
+      - /opt/stacks/itmc-social/.env
     ports:
       - "3002:3000"
     deploy:
