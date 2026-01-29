@@ -238,7 +238,7 @@ EOF
             withCredentials([string(credentialsId: 'discord-webhook-key', variable: 'WEBHOOK_KEY')]) {
                 sh '''
                     curl -X POST -H "Content-Type: application/json" -H "x-webhook-key: $WEBHOOK_KEY" \
-                    -d '{"message":"[FAILURE] Job '"$JOB_NAME"' (Build #'"$BUILD_NUMBER"') has failed. Please check the logs in Jenkins console at https://itmc.jenkins.io.vn/job/"$JOB_NAME"/"$BUILD_NUMBER"."}' \
+                    -d '{"message":"[FAILURE] Job '"$JOB_NAME"' (Build #'"$BUILD_NUMBER"') has failed. Please check the logs in Jenkins console at https://itmc.jenkins.io.vn/job/'"$JOB_NAME"'/'"$BUILD_NUMBER"'."}' \
                     https://discord-webhook.itmc.io.vn/webhook/error-logs-to-development || true
                 '''
             }
