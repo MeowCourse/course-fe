@@ -4,8 +4,6 @@ export const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
 });
 
-console.log(axiosInstance, process.env.NEXT_PUBLIC_API_URL)
-
 // Helper function to decode JWT and get expiry time
 const getTokenExpiry = (token: string): number | null => {
   try {
