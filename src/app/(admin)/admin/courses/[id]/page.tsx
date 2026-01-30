@@ -19,6 +19,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -30,6 +37,18 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ArrowLeft, BookOpen, Clock, Users, Star, Edit2, Trash2, Plus } from "lucide-react";
 import { getCourseById, updateSession, deleteSession, createSession, createLesson, updateLesson, deleteLesson, Course as APICourse, Chapter, LessonMetadata } from "@/modules/admin/course/course.api";
+
+// Enums
+export enum MediaType {
+  VIDEO = 'video',
+  AUDIO = 'audio',
+  DOCUMENT = 'document',
+}
+
+export enum MediaSource {
+  VIDEO_UPLOAD = 'video_upload',
+  YOUTUBE_LINK = 'youtube_link',
+}
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -60,13 +79,28 @@ export default function CourseDetailPage() {
     defaultValues: {
       title: "",
       mediaId: "",
-      duration: 0,
       mediaType: "video",
       mediaSource: "youtube_link",
       youtubeUrl: "",
       order: 0,
     }
   });
+
+  // Helper function to get available lesson orders in a chapter
+  const getAvailableLessonOrders = (chapter: Chapter): number[] => {
+    const existingOrders = chapter.lessonMetadata?.map(lesson => lesson.order) || [];
+    return existingOrders;
+  };
+
+  // Helper function to get available lesson order numbers (for validation)
+  const getValidLessonOrders = (chapter: Chapter, currentLessonOrder?: number): number[] => {
+    const existingOrders = chapter.lessonMetadata?.map(lesson => lesson.order) || [];
+    // If editing, exclude current lesson's order
+    if (currentLessonOrder !== undefined) {
+      return existingOrders.filter(order => order !== currentLessonOrder);
+    }
+    return existingOrders;
+  };
 
   useEffect(() => {
     fetchCourseDetail();
@@ -206,7 +240,7 @@ export default function CourseDetailPage() {
     setIsDeleteLessonOpen(true);
   };
 
-  const onSubmitCreateLesson = async (data: { title: string; mediaId: string; duration: number; mediaType: string; mediaSource: string; youtubeUrl: string; order: number }) => {
+  const onSubmitCreateLesson = async (data: { title: string; mediaId: string; mediaType: string; mediaSource: string; youtubeUrl: string; order: number }) => {
     if (!selectedLesson?.chapter) return;
     
     try {
@@ -214,7 +248,6 @@ export default function CourseDetailPage() {
       await createLesson(courseId, selectedLesson.chapter.order, {
         title: data.title,
         mediaId: data.mediaId,
-        duration: parseInt(data.duration.toString()),
         mediaType: data.mediaType,
         mediaSource: data.mediaSource,
         youtubeUrl: data.youtubeUrl,
@@ -234,7 +267,7 @@ export default function CourseDetailPage() {
     }
   };
 
-  const onSubmitEditLesson = async (data: { title: string; mediaId: string; duration: number; mediaType: string; mediaSource: string; youtubeUrl: string; order: number }) => {
+  const onSubmitEditLesson = async (data: { title: string; mediaId: string; mediaType: string; mediaSource: string; youtubeUrl: string; order: number }) => {
     if (!selectedLesson?.chapter || !selectedLesson?.lesson) return;
     
     try {
@@ -242,7 +275,6 @@ export default function CourseDetailPage() {
       await updateLesson(courseId, selectedLesson.chapter.order, selectedLesson.lesson.order, {
         title: data.title,
         mediaId: data.mediaId,
-        duration: parseInt(data.duration.toString()),
         mediaType: data.mediaType,
         mediaSource: data.mediaSource,
         youtubeUrl: data.youtubeUrl,
@@ -461,7 +493,7 @@ export default function CourseDetailPage() {
                               className="flex items-center gap-3 p-3 rounded-md bg-muted/50 hover:bg-muted transition-colors"
                             >
                               <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-medium cursor-pointer" onClick={() => router.push(`/admin/courses/${courseId}/lessons/${lesson.mediaId}`)}>
-                                {lesson.order + 1}
+                                {lesson.order}
                               </div>
                               <div className="flex-1 cursor-pointer" onClick={() => router.push(`/admin/courses/${courseId}/lessons/${lesson.mediaId}`)}>
                                 <p className="font-medium">{lesson.title}</p>
@@ -717,10 +749,49 @@ export default function CourseDetailPage() {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="lesson-mediaType">Loại media</Label>
+              <Select
+                defaultValue={lessonForm.getValues("mediaType") || MediaType.VIDEO}
+                onValueChange={(value) => lessonForm.setValue("mediaType", value)}
+              >
+                <SelectTrigger id="lesson-mediaType">
+                  <SelectValue placeholder="Chọn loại media" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={MediaType.VIDEO}>Video</SelectItem>
+                  <SelectItem value={MediaType.AUDIO}>Audio</SelectItem>
+                  <SelectItem value={MediaType.DOCUMENT}>Tài liệu</SelectItem>
+                </SelectContent>
+              </Select>
+              {lessonForm.formState.errors.mediaType && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaType.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lesson-mediaSource">Nguồn media</Label>
+              <Select
+                defaultValue={lessonForm.getValues("mediaSource") || MediaSource.YOUTUBE_LINK}
+                onValueChange={(value) => lessonForm.setValue("mediaSource", value)}
+              >
+                <SelectTrigger id="lesson-mediaSource">
+                  <SelectValue placeholder="Chọn nguồn media" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={MediaSource.YOUTUBE_LINK}>YouTube Link</SelectItem>
+                  <SelectItem value={MediaSource.VIDEO_UPLOAD}>Upload Video</SelectItem>
+                </SelectContent>
+              </Select>
+              {lessonForm.formState.errors.mediaSource && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaSource.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="lesson-mediaId">Media ID</Label>
               <Input
                 id="lesson-mediaId"
-                placeholder="ID media (YouTube video ID)"
+                placeholder="ID media (YouTube video ID hoặc file upload ID)"
                 {...lessonForm.register("mediaId", { required: "Media ID là bắt buộc" })}
               />
               {lessonForm.formState.errors.mediaId && (
@@ -729,7 +800,7 @@ export default function CourseDetailPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="lesson-youtubeUrl">YouTube URL</Label>
+              <Label htmlFor="lesson-youtubeUrl">YouTube URL (tuỳ chọn)</Label>
               <Input
                 id="lesson-youtubeUrl"
                 placeholder="https://www.youtube.com/watch?v=..."
@@ -738,58 +809,32 @@ export default function CourseDetailPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="lesson-duration">Thời lượng (giây)</Label>
-              <Input
-                id="lesson-duration"
-                type="number"
-                placeholder="Thời lượng bài học (tính bằng giây)"
-                {...lessonForm.register("duration", { 
-                  required: "Thời lượng là bắt buộc",
-                  valueAsNumber: true 
-                })}
-              />
-              {lessonForm.formState.errors.duration && (
-                <p className="text-sm text-red-500">{lessonForm.formState.errors.duration.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="lesson-mediaType">Loại media</Label>
-              <Input
-                id="lesson-mediaType"
-                placeholder="video, audio, document..."
-                {...lessonForm.register("mediaType", { required: "Loại media là bắt buộc" })}
-              />
-              {lessonForm.formState.errors.mediaType && (
-                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaType.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="lesson-mediaSource">Nguồn media</Label>
-              <Input
-                id="lesson-mediaSource"
-                placeholder="youtube_link, vimeo, self-hosted..."
-                {...lessonForm.register("mediaSource", { required: "Nguồn media là bắt buộc" })}
-              />
-              {lessonForm.formState.errors.mediaSource && (
-                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaSource.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
               <Label htmlFor="lesson-order">Thứ tự</Label>
               <Input
                 id="lesson-order"
                 type="number"
+                min="1"
                 placeholder="Thứ tự bài học"
                 {...lessonForm.register("order", { 
                   required: "Thứ tự là bắt buộc",
-                  valueAsNumber: true 
+                  valueAsNumber: true,
+                  validate: (value) => {
+                    if (!selectedLesson?.chapter) return true;
+                    const usedOrders = getAvailableLessonOrders(selectedLesson.chapter);
+                    if (usedOrders.includes(value)) {
+                      return `Thứ tự ${value} đã tồn tại. Các thứ tự đã sử dụng: ${usedOrders.join(", ")}`;
+                    }
+                    return true;
+                  }
                 })}
               />
               {lessonForm.formState.errors.order && (
                 <p className="text-sm text-red-500">{lessonForm.formState.errors.order.message}</p>
+              )}
+              {selectedLesson?.chapter && (
+                <p className="text-xs text-muted-foreground">
+                  Thứ tự đã sử dụng: {getAvailableLessonOrders(selectedLesson.chapter).length > 0 ? getAvailableLessonOrders(selectedLesson.chapter).join(", ") : "Không có"}
+                </p>
               )}
             </div>
 
@@ -834,10 +879,49 @@ export default function CourseDetailPage() {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="edit-lesson-mediaType">Loại media</Label>
+              <Select
+                defaultValue={lessonForm.getValues("mediaType") || MediaType.VIDEO}
+                onValueChange={(value) => lessonForm.setValue("mediaType", value)}
+              >
+                <SelectTrigger id="edit-lesson-mediaType">
+                  <SelectValue placeholder="Chọn loại media" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={MediaType.VIDEO}>Video</SelectItem>
+                  <SelectItem value={MediaType.AUDIO}>Audio</SelectItem>
+                  <SelectItem value={MediaType.DOCUMENT}>Tài liệu</SelectItem>
+                </SelectContent>
+              </Select>
+              {lessonForm.formState.errors.mediaType && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaType.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-lesson-mediaSource">Nguồn media</Label>
+              <Select
+                defaultValue={lessonForm.getValues("mediaSource") || MediaSource.YOUTUBE_LINK}
+                onValueChange={(value) => lessonForm.setValue("mediaSource", value)}
+              >
+                <SelectTrigger id="edit-lesson-mediaSource">
+                  <SelectValue placeholder="Chọn nguồn media" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={MediaSource.YOUTUBE_LINK}>YouTube Link</SelectItem>
+                  <SelectItem value={MediaSource.VIDEO_UPLOAD}>Upload Video</SelectItem>
+                </SelectContent>
+              </Select>
+              {lessonForm.formState.errors.mediaSource && (
+                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaSource.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="edit-lesson-mediaId">Media ID</Label>
               <Input
                 id="edit-lesson-mediaId"
-                placeholder="ID media (YouTube video ID)"
+                placeholder="ID media (YouTube video ID hoặc file upload ID)"
                 {...lessonForm.register("mediaId", { required: "Media ID là bắt buộc" })}
               />
               {lessonForm.formState.errors.mediaId && (
@@ -846,7 +930,7 @@ export default function CourseDetailPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-lesson-youtubeUrl">YouTube URL</Label>
+              <Label htmlFor="edit-lesson-youtubeUrl">YouTube URL (tuỳ chọn)</Label>
               <Input
                 id="edit-lesson-youtubeUrl"
                 placeholder="https://www.youtube.com/watch?v=..."
@@ -855,58 +939,32 @@ export default function CourseDetailPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-lesson-duration">Thời lượng (giây)</Label>
-              <Input
-                id="edit-lesson-duration"
-                type="number"
-                placeholder="Thời lượng bài học (tính bằng giây)"
-                {...lessonForm.register("duration", { 
-                  required: "Thời lượng là bắt buộc",
-                  valueAsNumber: true 
-                })}
-              />
-              {lessonForm.formState.errors.duration && (
-                <p className="text-sm text-red-500">{lessonForm.formState.errors.duration.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="edit-lesson-mediaType">Loại media</Label>
-              <Input
-                id="edit-lesson-mediaType"
-                placeholder="video, audio, document..."
-                {...lessonForm.register("mediaType", { required: "Loại media là bắt buộc" })}
-              />
-              {lessonForm.formState.errors.mediaType && (
-                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaType.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="edit-lesson-mediaSource">Nguồn media</Label>
-              <Input
-                id="edit-lesson-mediaSource"
-                placeholder="youtube_link, vimeo, self-hosted..."
-                {...lessonForm.register("mediaSource", { required: "Nguồn media là bắt buộc" })}
-              />
-              {lessonForm.formState.errors.mediaSource && (
-                <p className="text-sm text-red-500">{lessonForm.formState.errors.mediaSource.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
               <Label htmlFor="edit-lesson-order">Thứ tự</Label>
               <Input
                 id="edit-lesson-order"
                 type="number"
+                min="1"
                 placeholder="Thứ tự bài học"
                 {...lessonForm.register("order", { 
                   required: "Thứ tự là bắt buộc",
-                  valueAsNumber: true 
+                  valueAsNumber: true,
+                  validate: (value) => {
+                    if (!selectedLesson?.chapter || !selectedLesson?.lesson) return true;
+                    const usedOrders = getValidLessonOrders(selectedLesson.chapter, selectedLesson.lesson.order);
+                    if (usedOrders.includes(value)) {
+                      return `Thứ tự ${value} đã tồn tại. Các thứ tự đã sử dụng (khác): ${usedOrders.join(", ")}`;
+                    }
+                    return true;
+                  }
                 })}
               />
               {lessonForm.formState.errors.order && (
                 <p className="text-sm text-red-500">{lessonForm.formState.errors.order.message}</p>
+              )}
+              {selectedLesson?.chapter && (
+                <p className="text-xs text-muted-foreground">
+                  Thứ tự hiện tại: {selectedLesson.lesson?.order}, Các thứ tự khác đã sử dụng: {getValidLessonOrders(selectedLesson.chapter, selectedLesson.lesson?.order).length > 0 ? getValidLessonOrders(selectedLesson.chapter, selectedLesson.lesson?.order).join(", ") : "Không có"}
+                </p>
               )}
             </div>
 

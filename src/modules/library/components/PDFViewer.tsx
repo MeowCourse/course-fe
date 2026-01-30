@@ -32,13 +32,11 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
   // Sử dụng Intersection Observer để phát hiện trang đang hiển thị trong viewport
   useEffect(() => {
     if (containerRef.current && numPages) {
-      console.log('Setting up Intersection Observer for container:', containerRef.current);
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               const pageNumber = parseInt(entry.target.getAttribute('data-page-number') || '1');
-              console.log('Page in view:', pageNumber);
               setCurrentPage(pageNumber);
             }
           });

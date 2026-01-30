@@ -90,7 +90,6 @@ const authSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
         state.token = action.payload.accessToken;
-        console.log('action.payload.accessToken', action.payload.accessToken);
         state.user = action.payload.user;
         if (typeof window !== 'undefined') {
           localStorage.setItem('accessToken', action.payload.accessToken);
