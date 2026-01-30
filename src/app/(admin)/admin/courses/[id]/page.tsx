@@ -39,16 +39,16 @@ import { ArrowLeft, BookOpen, Clock, Users, Star, Edit2, Trash2, Plus } from "lu
 import { getCourseById, updateSession, deleteSession, createSession, createLesson, updateLesson, deleteLesson, Course as APICourse, Chapter, LessonMetadata } from "@/modules/admin/course/course.api";
 
 // Enums
-export enum MediaType {
-  VIDEO = 'video',
-  AUDIO = 'audio',
-  DOCUMENT = 'document',
-}
+const MediaType = {
+  VIDEO: 'video',
+  AUDIO: 'audio',
+  DOCUMENT: 'document',
+} as const;
 
-export enum MediaSource {
-  VIDEO_UPLOAD = 'video_upload',
-  YOUTUBE_LINK = 'youtube_link',
-}
+const MediaSource = {
+  VIDEO_UPLOAD: 'video_upload',
+  YOUTUBE_LINK: 'youtube_link',
+} as const;
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -212,7 +212,6 @@ export default function CourseDetailPage() {
     lessonForm.reset({
       title: "",
       mediaId: "",
-      duration: 0,
       mediaType: "video",
       mediaSource: "youtube_link",
       youtubeUrl: "",
@@ -226,7 +225,6 @@ export default function CourseDetailPage() {
     lessonForm.reset({
       title: lesson.title,
       mediaId: lesson.mediaId,
-      duration: lesson.duration,
       mediaType: lesson.mediaType,
       mediaSource: lesson.mediaSource,
       youtubeUrl: lesson.youtubeUrl,
@@ -252,6 +250,7 @@ export default function CourseDetailPage() {
         mediaSource: data.mediaSource,
         youtubeUrl: data.youtubeUrl,
         order: parseInt(data.order.toString()),
+        duration: 0
       });
       
       // Refresh course data
@@ -279,6 +278,7 @@ export default function CourseDetailPage() {
         mediaSource: data.mediaSource,
         youtubeUrl: data.youtubeUrl,
         order: parseInt(data.order.toString()),
+        duration: 0
       });
       
       // Refresh course data
