@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -102,11 +102,7 @@ export default function CourseDetailPage() {
     return existingOrders;
   };
 
-  useEffect(() => {
-    fetchCourseDetail();
-  }, [courseId]);
-
-  const fetchCourseDetail = async () => {
+  const fetchCourseDetail = useCallback(async () => {
     try {
       setLoading(true);
       const data = await getCourseById(courseId);
@@ -116,7 +112,11 @@ export default function CourseDetailPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [courseId]);
+
+  useEffect(() => {
+    fetchCourseDetail();
+  }, [fetchCourseDetail]);
 
   const handleEditSession = (chapter: Chapter) => {
     setSelectedSession({ chapter });

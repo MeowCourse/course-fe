@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus, Upload, FileText, X } from 'lucide-react';
+import { Plus, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { uploadFile } from '@/lib/storage.api';
 import { renderPdfToBlob } from '@/lib/pdf-render';

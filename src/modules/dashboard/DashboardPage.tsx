@@ -5,11 +5,9 @@ import { useRouter } from "next/navigation";
 import { BookOpen, FileText, Award, ClipboardList } from "lucide-react";
 
 import { CourseGridCard } from "@/modules/dashboard/components/CourseGridCard";
-import { type Course } from "@/modules/dashboard/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCourses, Course as APICourse } from "@/modules/admin/course/course.api";
-import { QuickLinks } from "./components/QuickLinks";
+import { getCourses, type Course as APICourse } from "@/modules/admin/course/course.api";
 
 const quickAccessLinks = [
   {
