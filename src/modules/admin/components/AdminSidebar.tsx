@@ -70,7 +70,7 @@ export function AdminSidebar() {
       <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-2 px-4 py-2">
-          <Image src="/logo.jpg" alt="ITMC Courses" width={32} height={32} className="h-8 w-8 rounded-full" />
+          <Image src="/logo.png" alt="ITMC Courses" width={32} height={32} className="h-8 w-8 rounded-full" />
           <span className="font-bold text-sidebar-foreground group-data-[collapsible=icon]:hidden" style={{ color: "#2D9CDB" }}>
 
           </span>

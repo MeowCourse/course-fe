@@ -170,7 +170,7 @@ export default function UserLessonDetailPage() {
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-sm">
-                  Thứ tự: {lesson.order}
+                  Thứ tự: {lesson.order + 1}
                 </Badge>
               </div>
             </div>

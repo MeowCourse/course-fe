@@ -72,6 +72,9 @@ export default function CreateCourseDialog({ onSuccess }: CreateCourseDialogProp
         formData.append("file", fileToUpload);
       }
 
+      console.log("Creating course payload:", payload);
+      console.log("FormData entries:", Object.fromEntries(formData.entries()));
+
       const result = await dispatch(createCourse(formData)).unwrap();
 
       toast.success("Tạo khóa học thành công");

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ReduxProvider } from "@/components/providers/redux-provider";
 import { AuthGuard } from "@/components/providers/auth-guard";
@@ -7,10 +7,9 @@ import { AdminGuard } from "@/components/providers/admin-guard";
 import { Toaster } from "sonner";
 import { DashboardHeader } from "@/modules/dashboard/components/DashboardHeader";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
@@ -21,9 +20,6 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "ITMC COURSES - Free Online Learning Platform",
   description: "Discover and learn from our collection of free online courses. Enhance your skills and knowledge with our comprehensive learning resources.",
-  icons: {
-    icon: "/logo.jpg",
-  },
 };
 
 export default function RootLayout({
@@ -32,10 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${plusJakartaSans.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
       <head>
-        <link rel="icon" href="/logo.jpg" type="image/jpeg" />
-        <link rel="apple-touch-icon" href="/logo.jpg" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

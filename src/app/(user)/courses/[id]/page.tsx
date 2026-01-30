@@ -374,7 +374,7 @@ export default function UserCourseDetailPage() {
                                 onClick={() => router.push(`/courses/${courseId}/lessons/${chapter.order}-${lesson.order}`)}
                               >
                                 <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-medium">
-                                  {lesson.order}
+                                  {lesson.order + 1}
                                 </div>
                                 <div className="flex-1">
                                   <p className="font-medium">{lesson.title}</p>
