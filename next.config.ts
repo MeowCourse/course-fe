@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'c.taskracer.id.vn',
+        hostname: 'course-api.itmc.io.vn',
         port: '',
         pathname: '/storage/get/**',
       },
@@ -35,6 +35,7 @@ const nextConfig: NextConfig = {
     
     return config;
   },
+  output: 'standalone',
 };
 
 export default nextConfig;

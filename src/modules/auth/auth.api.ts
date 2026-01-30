@@ -32,6 +32,7 @@ export interface RefreshTokenResponse {
 
 export const signIn = async (payload: SignInDto) => {
   const res = await axiosInstance.post<SignInResponse>('/auth/sign-in', payload);
+
   return res.data.data;
 };
 
