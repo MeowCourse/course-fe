@@ -148,14 +148,15 @@ axiosInstance.interceptors.response.use(
             return Promise.reject(new Error('Token refresh failed'));
           }
         } catch (refreshError) {
-          onRefreshFailed(refreshError);
+          const error = refreshError instanceof Error ? refreshError : new Error(String(refreshError));
+          onRefreshFailed(error);
           localStorage.removeItem('accessToken');
           if (typeof window !== 'undefined') {
             setTimeout(() => {
               window.location.href = '/login';
             }, 100);
           }
-          return Promise.reject(refreshError);
+          return Promise.reject(error);
         } finally {
           isRefreshing = false;
         }
