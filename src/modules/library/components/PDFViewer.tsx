@@ -82,7 +82,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
     try {
       await downloadPDFFile(fileId, fileName);
       toast.success('Tài liệu đã được tải xuống');
-    } catch (error) {
+    } catch {
       toast.error('Không thể tải tài liệu');
     }
   };

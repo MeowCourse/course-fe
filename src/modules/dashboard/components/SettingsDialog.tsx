@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { selectSettings, setLanguage, hydrateSettings, type ThemeMode } from '@/modules/dashboard/settings.slice';
+import { selectSettings, setLanguage, hydrateSettings } from '@/modules/dashboard/settings.slice';
 import { selectDashboard, setSettingsOpen } from '@/modules/dashboard/dashboard.slice';
 
 export default function SettingsDialog() {

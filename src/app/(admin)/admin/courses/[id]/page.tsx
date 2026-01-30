@@ -212,7 +212,6 @@ export default function CourseDetailPage() {
     lessonForm.reset({
       title: "",
       mediaId: "",
-      duration: 0,
       mediaType: "video",
       mediaSource: "youtube_link",
       youtubeUrl: "",
@@ -226,7 +225,6 @@ export default function CourseDetailPage() {
     lessonForm.reset({
       title: lesson.title,
       mediaId: lesson.mediaId,
-      duration: lesson.duration,
       mediaType: lesson.mediaType,
       mediaSource: lesson.mediaSource,
       youtubeUrl: lesson.youtubeUrl,
@@ -252,6 +250,7 @@ export default function CourseDetailPage() {
         mediaSource: data.mediaSource,
         youtubeUrl: data.youtubeUrl,
         order: parseInt(data.order.toString()),
+        duration: 0
       });
       
       // Refresh course data
@@ -279,6 +278,7 @@ export default function CourseDetailPage() {
         mediaSource: data.mediaSource,
         youtubeUrl: data.youtubeUrl,
         order: parseInt(data.order.toString()),
+        duration: 0
       });
       
       // Refresh course data
