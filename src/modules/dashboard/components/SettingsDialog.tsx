@@ -9,23 +9,6 @@ import { Button } from '@/components/ui/button';
 import { selectSettings, setLanguage, hydrateSettings, type ThemeMode } from '@/modules/dashboard/settings.slice';
 import { selectDashboard, setSettingsOpen } from '@/modules/dashboard/dashboard.slice';
 
-function applyTheme(theme: ThemeMode) {
-  if (typeof window === 'undefined') return;
-  const el = document.documentElement;
-  if (theme === 'dark') {
-    localStorage.setItem('theme', 'dark');
-    el.classList.add('dark');
-  } else if (theme === 'light') {
-    localStorage.setItem('theme', 'light');
-    el.classList.remove('dark');
-  } else {
-    // system: remove saved to let inline script handle it
-    localStorage.removeItem('theme');
-    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    el.classList.toggle('dark', systemDark);
-  }
-}
-
 export default function SettingsDialog() {
   const dispatch = useAppDispatch();
   const { settingsOpen } = useAppSelector(selectDashboard);

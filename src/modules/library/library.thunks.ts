@@ -4,7 +4,6 @@ import type {
   GetLibraryQuery,
   LibraryData,
   LibraryDetail,
-  LibraryDocument,
 } from './types';
 
 export const fetchLibraries = createAsyncThunk<LibraryData, GetLibraryQuery, { rejectValue: string }>(

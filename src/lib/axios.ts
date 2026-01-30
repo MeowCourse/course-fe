@@ -42,10 +42,6 @@ const onRefreshFailed = (error: Error) => {
   failedQueue = [];
 };
 
-const addRefreshSubscriber = (callback: (token: string) => void) => {
-  refreshSubscribers.push(callback);
-};
-
 // ========================================
 // TOKEN REFRESH FLOW
 // ========================================
