@@ -204,7 +204,7 @@ export default function UserCourseDetailPage() {
                       <Button 
                         onClick={handleEnrollCourse}
                         disabled={isEnrolling}
-                        className="relative overflow-hidden group btn-pulse bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold text-xl px-16 py-6 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-110 gap-4 rounded-xl"
+                        className="relative overflow-hidden group btn-pulse bg-white hover:bg-gray-50 text-gray-800 font-bold text-xl px-16 py-6 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-110 gap-4 rounded-xl" style={{ border: '2px solid', borderImage: 'linear-gradient(135deg, #10b981, #059669) 1' }}
                       >
                         <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
                         <LogIn className="h-7 w-7" />
@@ -237,7 +237,7 @@ export default function UserCourseDetailPage() {
                       <Button 
                         onClick={() => setIsRequestTestOpen(true)}
                         disabled={course.status === "CERTIFIED"}
-                        className="relative overflow-hidden group btn-float bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-700 hover:via-purple-700 hover:to-pink-700 text-white font-bold text-xl px-16 py-6 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-110 gap-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:btn-float rounded-xl"
+                        className="relative overflow-hidden group btn-float bg-white hover:bg-gray-50 text-gray-800 font-bold text-xl px-16 py-6 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-110 gap-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:btn-float rounded-xl" style={{ border: '2px solid', borderImage: 'linear-gradient(135deg, #2563eb, #9333ea) 1' }}
                       >
                         <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
                         <Zap className="h-7 w-7 group-hover:animate-pulse" />

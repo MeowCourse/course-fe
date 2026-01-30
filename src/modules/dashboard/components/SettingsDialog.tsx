@@ -4,10 +4,9 @@ import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { selectSettings, setLanguage, setTheme, hydrateSettings, type ThemeMode } from '@/modules/dashboard/settings.slice';
+import { selectSettings, setLanguage, hydrateSettings, type ThemeMode } from '@/modules/dashboard/settings.slice';
 import { selectDashboard, setSettingsOpen } from '@/modules/dashboard/dashboard.slice';
 
 function applyTheme(theme: ThemeMode) {

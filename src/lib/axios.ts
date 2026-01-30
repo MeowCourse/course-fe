@@ -27,7 +27,7 @@ let isRefreshing = false;
 let refreshSubscribers: ((token: string) => void)[] = [];
 let failedQueue: Array<{
   resolve: (token: string) => void;
-  reject: (error: any) => void;
+  reject: (error: Error) => void;
 }> = [];
 
 const onRefreshed = (token: string) => {
@@ -37,7 +37,7 @@ const onRefreshed = (token: string) => {
   refreshSubscribers = [];
 };
 
-const onRefreshFailed = (error: any) => {
+const onRefreshFailed = (error: Error) => {
   failedQueue.forEach(({ reject }) => reject(error));
   failedQueue = [];
 };
@@ -90,7 +90,7 @@ const refreshAccessToken = async (): Promise<string | null> => {
     } else {
       return null;
     }
-  } catch (error) {
+  } catch {
     return null;
   }
 };
