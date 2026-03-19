@@ -52,13 +52,13 @@ RUN chown nextjs:nodejs .next
 # https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+ENV PORT=3001
+# set hostname to localhost
+ENV HOSTNAME="0.0.0.0"
+
 
 USER nextjs
 
-EXPOSE 3000
-
-ENV PORT=3000
-# set hostname to localhost
-ENV HOSTNAME="0.0.0.0"
+EXPOSE 3001
 
 CMD ["node", "server.js"]
