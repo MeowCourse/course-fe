@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "rundev": "next build && next start",
+    "rundev": "next build && next start -p 3001",
     "lint": "next lint"
   },
   "dependencies": {

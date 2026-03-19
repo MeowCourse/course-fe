@@ -5,7 +5,7 @@
  */
 export function getThumbnailUrl(thumbnailId?: string): string | undefined {
   if (!thumbnailId) return undefined;
-  return `https://course-api.itmc.io.vn/storage/get/${thumbnailId}`;
+  return `http://103.118.28.250:9000/course/${thumbnailId}`;
 }
 
 /**
@@ -15,6 +15,6 @@ export function getThumbnailUrl(thumbnailId?: string): string | undefined {
  */
 export function getThumbnailUrlWithEnv(thumbnailId?: string): string | undefined {
   if (!thumbnailId) return undefined;
-  const baseUrl = process.env.NEXT_PUBLIC_STORAGE_URL || 'https://course-api.itmc.io.vn/storage/get';
+  const baseUrl = `${process.env.NEXT_PUBLIC_API_URL}/browers/course` || 'http://103.118.28.250/browers/course';
   return `${baseUrl}/${thumbnailId}`;
 }
