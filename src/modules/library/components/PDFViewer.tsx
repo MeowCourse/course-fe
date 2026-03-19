@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useRef, useState } from "react";
 import { Document, Page } from "react-pdf";
 import { Input } from "@/components/ui/input";
@@ -21,89 +23,96 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ pdfBlob, fileId, fileName }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  // Ensure pdf.js worker is configured on client
+  useEffect(() => {
+    // import('@/lib/pdfSetup.client').catch((err) => {
+    //   console.warn('Failed to init pdf worker', err);
+    // });
+  }, []);
+
   // Kiểm tra và cập nhật trạng thái loading khi pdfBlob thay đổi
   useEffect(() => {
-    if (pdfBlob) {
-      setLoading(false);
-      setError(null);
-    }
+    // if (pdfBlob) {
+    //   setLoading(false);
+    //   setError(null);
+    // }
   }, [pdfBlob]);
 
   // Sử dụng Intersection Observer để phát hiện trang đang hiển thị trong viewport
   useEffect(() => {
-    if (containerRef.current && numPages) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const pageNumber = parseInt(entry.target.getAttribute('data-page-number') || '1');
-              setCurrentPage(pageNumber);
-            }
-          });
-        },
-        { root: containerRef.current, threshold: 0.5 }
-      );
+    // if (containerRef.current && numPages) {
+    //   const observer = new IntersectionObserver(
+    //     (entries) => {
+    //       entries.forEach((entry) => {
+    //         if (entry.isIntersecting) {
+    //           const pageNumber = parseInt(entry.target.getAttribute('data-page-number') || '1');
+    //           setCurrentPage(pageNumber);
+    //         }
+    //       });
+    //     },
+    //     { root: containerRef.current, threshold: 0.5 }
+    //   );
 
-      const pages = pageRefs.current.filter(ref => ref !== null);
-      pages.forEach((page) => observer.observe(page));
+    //   const pages = pageRefs.current.filter(ref => ref !== null);
+    //   pages.forEach((page) => observer.observe(page));
 
-      return () => observer.disconnect();
-    }
+    //   return () => observer.disconnect();
+    // }
   }, [numPages]);
 
   // Cập nhật inputPage khi currentPage thay đổi
   useEffect(() => {
-    setInputPage(currentPage.toString());
+    // setInputPage(currentPage.toString());
   }, [currentPage]);
 
   // Xử lý khi tài liệu PDF tải thành công
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
-    setNumPages(numPages);
-    setLoading(false);
-    setError(null);
-    setCurrentPage(1);
-    setInputPage("1");
+    // setNumPages(numPages);
+    // setLoading(false);
+    // setError(null);
+    // setCurrentPage(1);
+    // setInputPage("1");
   };
 
   // Xử lý khi có lỗi tải tài liệu PDF
   const onDocumentLoadError = (error: Error) => {
-    console.error("Error loading PDF:", error);
-    setError("Không thể tải PDF. Vui lòng thử lại.");
-    setLoading(false);
+    // console.error("Error loading PDF:", error);
+    // setError("Không thể tải PDF. Vui lòng thử lại.");
+    // setLoading(false);
   };
 
   // Xử lý tải xuống tài liệu
   const handleDownload = async () => {
-    if (!fileId) {
-      toast.error('Không thể tải file này');
-      return;
-    }
+    // if (!fileId) {
+    //   toast.error('Không thể tải file này');
+    //   return;
+    // }
 
-    try {
-      await downloadPDFFile(fileId, fileName);
-      toast.success('Tài liệu đã được tải xuống');
-    } catch {
-      toast.error('Không thể tải tài liệu');
-    }
+    // try {
+    //   await downloadPDFFile(fileId, fileName);
+    //   toast.success('Tài liệu đã được tải xuống');
+    // } catch {
+    //   toast.error('Không thể tải tài liệu');
+    // }
   };
 
   // Xử lý thay đổi giá trị input trang
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInputPage(e.target.value);
+    // setInputPage(e.target.value);
   };
 
   // Xử lý khi nhấn Enter trong input
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      const page = parseInt(inputPage);
-      if (!isNaN(page) && page >= 1 && numPages && page <= numPages) {
-        setCurrentPage(page);
-        const pageElement = pageRefs.current[page - 1];
-        if (pageElement) {
-          pageElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
-    }
+    // if (e.key === 'Enter') {
+    //   const page = parseInt(inputPage);
+    //   if (!isNaN(page) && page >= 1 && numPages && page <= numPages) {
+    //     setCurrentPage(page);
+    //     const pageElement = pageRefs.current[page - 1];
+    //     if (pageElement) {
+    //       pageElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    //     }
+    //   }
+    // }
   };
 
   if (loading) {

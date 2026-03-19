@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Plus, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { uploadFile } from '@/lib/storage.api';
-import { renderPdfToBlob } from '@/lib/pdf-render';
+// import { renderPdfToBlob } from '@/lib/pdf-render';
 import { adminAddMedia, adminUploadMedia } from '../library.thunks';
 import { useAppDispatch } from '@/store/hooks';
 import type { AddMediaToLibrary, UploadMediaToLibrary } from '../schema';
@@ -40,92 +40,92 @@ export function AddDocumentDialog({ libraryId, onSuccess }: AddDocumentDialogPro
   const [description, setDescription] = useState('');
 
   const handlePdfChange = async (file: File | undefined) => {
-    if (!file) return;
+    // if (!file) return;
 
-    // Validate file type
-    if (file.type !== 'application/pdf') {
-      toast.error('Vui lòng chọn file PDF hợp lệ');
-      return;
-    }
+    // // Validate file type
+    // if (file.type !== 'application/pdf') {
+    //   toast.error('Vui lòng chọn file PDF hợp lệ');
+    //   return;
+    // }
 
-    // Validate file size (10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error('Kích thước file PDF không được vượt quá 10MB');
-      return;
-    }
+    // // Validate file size (10MB)
+    // if (file.size > 10 * 1024 * 1024) {
+    //   toast.error('Kích thước file PDF không được vượt quá 10MB');
+    //   return;
+    // }
 
-    setPdfFile(file);
+    // setPdfFile(file);
 
-    try {
-      // Render first page as thumbnail
-      const thumbnailBlob = await renderPdfToBlob(file, 1, { width: 300, height: 400 });
-      setThumbnailBlob(thumbnailBlob);
-    } catch (error) {
-      console.error('Error rendering PDF thumbnail:', error);
-      toast.error('Không thể tạo thumbnail từ PDF');
-    }
+    // try {
+    //   // Render first page as thumbnail
+    //   const thumbnailBlob = await renderPdfToBlob(file, 1, { width: 300, height: 400 });
+    //   setThumbnailBlob(thumbnailBlob);
+    // } catch (error) {
+    //   console.error('Error rendering PDF thumbnail:', error);
+    //   toast.error('Không thể tạo thumbnail từ PDF');
+    // }
   };
 
   const removePdf = () => {
-    setPdfFile(null);
-    // Reset thumbnail when PDF is removed (since it was auto-generated)
-    setThumbnailBlob(null);
+    // setPdfFile(null);
+    // // Reset thumbnail when PDF is removed (since it was auto-generated)
+    // setThumbnailBlob(null);
   };
 
   const handleSubmit = async () => {
-    if (!thumbnailBlob || !pdfFile || !title.trim()) {
-      toast.error('Vui lòng điền đầy đủ thông tin');
-      return;
-    }
+    // if (!thumbnailBlob || !pdfFile || !title.trim()) {
+    //   toast.error('Vui lòng điền đầy đủ thông tin');
+    //   return;
+    // }
 
-    try {
-      setIsSubmitting(true);
+    // try {
+    //   setIsSubmitting(true);
       
-      // Upload thumbnail
-      const thumbnailResponse = await uploadFile(thumbnailBlob as File);
-      const thumbnailId = thumbnailResponse.objectKey;
+    //   // Upload thumbnail
+    //   const thumbnailResponse = await uploadFile(thumbnailBlob as File);
+    //   const thumbnailId = thumbnailResponse.objectKey;
       
-      // Upload PDF
-      setIsUploadingPdf(true);
-      const pdfResponse = await uploadFile(pdfFile);
-      const fileId = pdfResponse.objectKey;
-      setIsUploadingPdf(false);
+    //   // Upload PDF
+    //   setIsUploadingPdf(true);
+    //   const pdfResponse = await uploadFile(pdfFile);
+    //   const fileId = pdfResponse.objectKey;
+    //   setIsUploadingPdf(false);
       
-      // Upload media to library with the PDF file
-      const uploadPayload: UploadMediaToLibrary = {
-        id: libraryId,
-        file: pdfFile,
-      };
-      await dispatch(adminUploadMedia(uploadPayload)).unwrap();
+    //   // Upload media to library with the PDF file
+    //   const uploadPayload: UploadMediaToLibrary = {
+    //     id: libraryId,
+    //     file: pdfFile,
+    //   };
+    //   await dispatch(adminUploadMedia(uploadPayload)).unwrap();
       
-      toast.success('Tài liệu đã được thêm thành công');
+    //   toast.success('Tài liệu đã được thêm thành công');
       
-      // Reset form
-      setThumbnailBlob(null);
-      setPdfFile(null);
-      setTitle('');
-      setDescription('');
-      setOpen(false);
+    //   // Reset form
+    //   setThumbnailBlob(null);
+    //   setPdfFile(null);
+    //   setTitle('');
+    //   setDescription('');
+    //   setOpen(false);
 
-      // Add media metadata
-      const addMediaPayload: AddMediaToLibrary = {
-        id: libraryId,
-        fileId: fileId,
-        thumbnailId: thumbnailId,
-        title: title.trim(),
-        description: description.trim() || undefined,
-      };
-      await dispatch(adminAddMedia(addMediaPayload)).unwrap();
+    //   // Add media metadata
+    //   const addMediaPayload: AddMediaToLibrary = {
+    //     id: libraryId,
+    //     fileId: fileId,
+    //     thumbnailId: thumbnailId,
+    //     title: title.trim(),
+    //     description: description.trim() || undefined,
+    //   };
+    //   await dispatch(adminAddMedia(addMediaPayload)).unwrap();
       
-      // Call success callback
-      onSuccess?.();
-    } catch (error) {
-      console.error('Error adding document:', error);
-      toast.error('Không thể thêm tài liệu');
-    } finally {
-      setIsSubmitting(false);
-      setIsUploadingPdf(false);
-    }
+    //   // Call success callback
+    //   onSuccess?.();
+    // } catch (error) {
+    //   console.error('Error adding document:', error);
+    //   toast.error('Không thể thêm tài liệu');
+    // } finally {
+    //   setIsSubmitting(false);
+    //   setIsUploadingPdf(false);
+    // }
   };
 
   return (

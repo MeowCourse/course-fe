@@ -1,121 +1,126 @@
-import { pdfjs } from 'react-pdf';
+// // Client-only utility to render PDF pages to blobs
+// import { pdfjs } from 'react-pdf';
 
-interface RenderPdfOptions {
-  scale?: number;
-  width?: number;
-  height?: number;
-}
+// interface RenderPdfOptions {
+//   scale?: number;
+//   width?: number;
+//   height?: number;
+// }
 
-/**
- * Render a PDF page to a blob image
- * @param pdfSource - PDF file or URL
- * @param pageNumber - Page number to render (1-based)
- * @param options - Rendering options
- * @returns Promise<Blob> - The rendered image as blob
- */
-export async function renderPdfToBlob(
-  pdfSource: File | string,
-  pageNumber: number = 1,
-  options: RenderPdfOptions = {}
-): Promise<Blob> {
-  try {
-    let source: string | ArrayBuffer;
+// /**
+//  * Render a PDF page to a blob image
+//  * @param pdfSource - PDF file or URL
+//  * @param pageNumber - Page number to render (1-based)
+//  * @param options - Rendering options
+//  * @returns Promise<Blob> - The rendered image as blob
+//  */
+// export async function renderPdfToBlob(
+//   pdfSource: File | string,
+//   pageNumber: number = 1,
+//   options: RenderPdfOptions = {}
+// ): Promise<Blob> {
+//   try {
+//     if (typeof window === 'undefined' || typeof document === 'undefined') {
+//       throw new Error('renderPdfToBlob is only available in the browser');
+//     }
 
-    if (pdfSource instanceof File) {
-      // Convert File to ArrayBuffer
-      source = await pdfSource.arrayBuffer();
-    } else {
-      source = pdfSource;
-    }
+//     let source: string | ArrayBuffer;
 
-    // Load PDF document
-    const loadingTask = pdfjs.getDocument(source);
-    const pdf = await loadingTask.promise;
+//     if (pdfSource instanceof File) {
+//       // Convert File to ArrayBuffer
+//       source = await pdfSource.arrayBuffer();
+//     } else {
+//       source = pdfSource;
+//     }
 
-    // Get the specified page
-    const page = await pdf.getPage(pageNumber);
+//     // Load PDF document
+//     const loadingTask = pdfjs.getDocument(source);
+//     const pdf = await loadingTask.promise;
 
-    // Calculate scale
-    let scale = options.scale || 1.0;
+//     // Get the specified page
+//     const page = await pdf.getPage(pageNumber);
 
-    if (options.width || options.height) {
-      const viewport = page.getViewport({ scale: 1.0 });
-      const originalWidth = viewport.width;
-      const originalHeight = viewport.height;
+//     // Calculate scale
+//     let scale = options.scale || 1.0;
 
-      if (options.width && options.height) {
-        // Fit to both dimensions
-        const scaleX = options.width / originalWidth;
-        const scaleY = options.height / originalHeight;
-        scale = Math.min(scaleX, scaleY);
-      } else if (options.width) {
-        scale = options.width / originalWidth;
-      } else if (options.height) {
-        scale = options.height / originalHeight;
-      }
-    }
+//     if (options.width || options.height) {
+//       const viewport = page.getViewport({ scale: 1.0 });
+//       const originalWidth = viewport.width;
+//       const originalHeight = viewport.height;
 
-    // Create viewport with calculated scale
-    const viewport = page.getViewport({ scale });
+//       if (options.width && options.height) {
+//         // Fit to both dimensions
+//         const scaleX = options.width / originalWidth;
+//         const scaleY = options.height / originalHeight;
+//         scale = Math.min(scaleX, scaleY);
+//       } else if (options.width) {
+//         scale = options.width / originalWidth;
+//       } else if (options.height) {
+//         scale = options.height / originalHeight;
+//       }
+//     }
 
-    // Create canvas
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d');
+//     // Create viewport with calculated scale
+//     const viewport = page.getViewport({ scale });
 
-    if (!context) {
-      throw new Error('Unable to get canvas context');
-    }
+//     // Create canvas
+//     const canvas = document.createElement('canvas');
+//     const context = canvas.getContext('2d');
 
-    canvas.height = viewport.height;
-    canvas.width = viewport.width;
+//     if (!context) {
+//       throw new Error('Unable to get canvas context');
+//     }
 
-    // Render PDF page to canvas
-    const renderContext = {
-      canvasContext: context,
-      viewport: viewport,
-      canvas: canvas,
-    };
+//     canvas.height = viewport.height;
+//     canvas.width = viewport.width;
 
-    await page.render(renderContext).promise;
+//     // Render PDF page to canvas
+//     const renderContext = {
+//       canvasContext: context,
+//       viewport: viewport,
+//       canvas: canvas,
+//     };
 
-    // Convert canvas to blob
-    return new Promise((resolve, reject) => {
-      canvas.toBlob(
-        (blob) => {
-          if (blob) {
-            resolve(blob);
-          } else {
-            reject(new Error('Failed to convert canvas to blob'));
-          }
-        },
-        'image/png',
-        1.0
-      );
-    });
-  } catch (error) {
-    console.error('Error rendering PDF to blob:', error);
-    throw error;
-  }
-}
+//     await page.render(renderContext).promise;
 
-/**
- * Render multiple PDF pages to blobs
- * @param pdfSource - PDF file or URL
- * @param pageNumbers - Array of page numbers to render
- * @param options - Rendering options
- * @returns Promise<Blob[]> - Array of rendered images as blobs
- */
-export async function renderPdfPagesToBlobs(
-  pdfSource: File | string,
-  pageNumbers: number[],
-  options: RenderPdfOptions = {}
-): Promise<Blob[]> {
-  const blobs: Blob[] = [];
+//     // Convert canvas to blob
+//     return new Promise((resolve, reject) => {
+//       canvas.toBlob(
+//         (blob) => {
+//           if (blob) {
+//             resolve(blob);
+//           } else {
+//             reject(new Error('Failed to convert canvas to blob'));
+//           }
+//         },
+//         'image/png',
+//         1.0
+//       );
+//     });
+//   } catch (error) {
+//     console.error('Error rendering PDF to blob:', error);
+//     throw error;
+//   }
+// }
 
-  for (const pageNumber of pageNumbers) {
-    const blob = await renderPdfToBlob(pdfSource, pageNumber, options);
-    blobs.push(blob);
-  }
+// /**
+//  * Render multiple PDF pages to blobs
+//  * @param pdfSource - PDF file or URL
+//  * @param pageNumbers - Array of page numbers to render
+//  * @param options - Rendering options
+//  * @returns Promise<Blob[]> - Array of rendered images as blobs
+//  */
+// export async function renderPdfPagesToBlobs(
+//   pdfSource: File | string,
+//   pageNumbers: number[],
+//   options: RenderPdfOptions = {}
+// ): Promise<Blob[]> {
+//   const blobs: Blob[] = [];
 
-  return blobs;
-}
+//   for (const pageNumber of pageNumbers) {
+//     const blob = await renderPdfToBlob(pdfSource, pageNumber, options);
+//     blobs.push(blob);
+//   }
+
+//   return blobs;
+// }

@@ -1,12 +1,10 @@
-"use client";
+// "use client";
 
-// Thiết lập worker cho pdf.js chỉ trên client
-import { pdfjs } from 'react-pdf';
-
-const base = typeof window !== 'undefined' ? (process.env.NEXT_PUBLIC_BASE_PATH ?? '') : '';
-// Đảm bảo không có dấu gạch chéo kép
-const workerPath = `${base}/pdf.worker.min.mjs`.replace(/\/\/+/g, '/');
-
-if (typeof window !== 'undefined') {
-  pdfjs.GlobalWorkerOptions.workerSrc = workerPath;
-}
+// // Thiết lập worker cho pdf.js chỉ trên client
+// if (typeof window !== 'undefined') {
+//   // Lazy require to avoid touching pdfjs during SSR
+//   const { pdfjs } = require('react-pdf');
+//   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+//   const workerPath = `${base}/pdf.worker.min.mjs`.replace(/\/\/+/g, '/');
+//   pdfjs.GlobalWorkerOptions.workerSrc = workerPath;
+// }
