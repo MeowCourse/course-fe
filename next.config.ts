@@ -14,18 +14,6 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/storage/get/**',
       },
-      {
-        protocol: 'https',
-        hostname: 'course-api.itmc.io.vn',
-        port: '',
-        pathname: '/storage/get/**',
-      },
-      {
-        protocol: 'http',
-        hostname: '103.118.28.250',
-        port: '9000',
-        pathname: '/course/**',
-      },
     ],
   },
   webpack: (config, { isServer }) => {
